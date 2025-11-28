@@ -1,0 +1,59 @@
+@startuml
+actor "CRM Collaborator" as CRM
+entity "UI" as UI
+participant "SendShowProposalController" as Controller
+entity "ShowProposalRepository" as SPR
+
+database "Database" as DB
+
+activate UI
+activate CRM
+CRM -> UI : introduzir vatNumber do cliente
+UI -> Controller : findProposalsReadyToSendForCustomer(vatNumber)
+activate Controller
+Controller -> SPR : findProposalsReadytoSend()
+activate SPR
+SPR -> DB : SELECT * FROM ShowProposal WHERE proposalStatus = 'SIMULATED'
+activate DB
+DB --> SPR : lista de propostas SIMULATED
+SPR --> Controller : lista de propostas SIMULATED
+Controller --> UI : propostas SIMULATED do cliente
+deactivate Controller
+UI --> CRM : display propostas do cliente
+CRM -> UI : seleciona ShowProposal (id)
+
+
+UI -> Controller : sendProposal(id)
+deactivate UI
+
+activate Controller
+Controller -> SPR : findById(id)
+SPR -> DB : SELECT * FROM ShowProposal WHERE id = ?
+
+DB --> SPR : ShowProposal registro
+deactivate DB
+SPR --> Controller : showProposal (customerId, customerEmail, videoLink, simulationStatus)
+deactivate SPR
+
+Controller -> Controller : if showProposal.simulationStatus != PASSED\n  throw Exception
+
+
+Controller -> Controller : showProposal.setStatus(SENT))
+
+Controller -> SPR : save(showProposal)
+activate SPR
+SPR -> DB : UPDATE ShowProposal SET status = 'SENT', sentDate = ? WHERE id = ?
+activate DB
+DB --> SPR
+deactivate DB
+SPR --> Controller
+
+deactivate SPR
+
+Controller --> UI : Proposta enviada com sucesso
+activate UI
+UI --> CRM : confirmação
+deactivate UI
+deactivate Controller
+@enduml
+

@@ -1,0 +1,24 @@
+@startuml
+actor CRM_Collaborator
+participant ObtainCatalogController
+participant FigureService
+participant FigureRepository
+
+CRM_Collaborator -> ObtainCatalogController : obtainCatalog()
+activate ObtainCatalogController
+
+ObtainCatalogController -> FigureService : obtainCatalog()
+activate FigureService
+
+FigureService -> FigureRepository : findAllActiveNotDecommissioned()
+activate FigureRepository
+FigureRepository --> FigureService : Iterable<Figure>
+deactivate FigureRepository
+
+FigureService --> ObtainCatalogController : Iterable<FigureDto>
+deactivate FigureService
+
+ObtainCatalogController --> CRM_Collaborator : Iterable<FigureDto>
+deactivate ObtainCatalogController
+@enduml
+

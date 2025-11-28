@@ -1,0 +1,71 @@
+@startuml
+' Estilo DDD
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam interface {
+  BackgroundColor #F0F8FF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+package "Figure" <<aggregate>> {
+
+  class Figure <<Entity,AggregateRoot>> {
+    - name: String
+    - dslVersion: DSLVersion
+    - dslCode: DSLCode
+    - dslPluginId: String
+  }
+
+  class DSLVersion <<Value>> {}
+  class DSLCode <<Value>> {}
+
+  class DslPluginDefinition <<Entity>> {
+    - pluginId: String
+    - className: String
+    - jarPath: String
+    - version: String
+    - active: boolean
+    - deployedAt: LocalDateTime
+  }
+
+  class ValidationResult <<ValueObject>> {
+    - valid: boolean
+    - errors: List<String>
+    + isValid(): boolean
+    + getErrors(): List<String>
+  }
+
+  interface DslPlugin <<interface>> {
+    + validate(code: String): ValidationResult
+  }
+
+  class PluginLoader <<Infrastructure>> {
+    + loadPlugin(jarPath: String, className: String): DslPlugin
+  }
+
+  class DslAnalysisService <<DomainService>> {
+    + validate(pluginId: String, code: String): ValidationResult
+    + deployPlugin(pluginId, className, jarPath, version): void
+  }
+
+  interface FigureRepository <<Repository>> {
+    + findById(pluginId: String): Optional<DslPluginDefinition>
+    + save(definition: DslPluginDefinition): void
+  }
+
+  Figure --> "1" DSLVersion
+  Figure --> "1" DSLCode
+  Figure --> "1" DslPluginDefinition : uses
+
+  DslAnalysisService --> FigureRepository
+  DslAnalysisService --> PluginLoader
+  PluginLoader ..> DslPlugin : creates
+  DslAnalysisService ..> DslPlugin : uses
+  DslPlugin --> ValidationResult
+}
+
+@enduml

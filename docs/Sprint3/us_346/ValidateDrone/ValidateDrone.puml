@@ -1,0 +1,25 @@
+@startuml
+actor "Drone Tech" as Tech
+participant "ValidateSyntaxUI" as UI
+participant "ValidateSyntaxController" as Controller
+participant "DroneRepository" as Repo
+
+Tech -> UI : Request syntax validation
+
+UI -> Controller : allDrones()
+
+Controller -> Repo : findAll()
+
+Repo --> Controller : List<Drone>
+
+Controller --> UI : List<Drone>
+
+UI -> Tech : Show drone list
+
+Tech -> UI : Select drone, choose accept/reject
+UI -> Controller : updateSyntaxStatus(drone, status)
+Controller -> Repo : save(drone)
+Repo --> Controller : updated drone
+Controller --> UI : confirmation
+UI -> Tech : Show result
+@enduml

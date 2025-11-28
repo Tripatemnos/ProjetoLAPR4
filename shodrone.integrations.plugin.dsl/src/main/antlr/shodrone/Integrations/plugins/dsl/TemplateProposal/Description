@@ -1,0 +1,15 @@
+grammar Description;
+
+description       : WORD SIMBOLO NUMBER;
+
+
+WORD             : [a-zA-Z][a-zA-Z]* ;
+SIMBOLO          :  '-' |
+                    ':' |
+                    '.' |
+                    '|' |
+                    ',' |
+                    '!' |
+                    '?' |
+                    '/' |
+                    ' ' ;

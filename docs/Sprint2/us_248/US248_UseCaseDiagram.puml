@@ -1,0 +1,11 @@
+@startuml
+left to right direction
+
+actor "Show Designer" as SD
+
+package "Figure Category Management" {
+  usecase "Activate/Deactivate Figure Category" as UC_Activate
+}
+
+SD --> UC_Activate
+@enduml

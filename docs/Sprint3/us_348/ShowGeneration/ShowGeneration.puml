@@ -1,0 +1,25 @@
+@startuml
+actor "Drone Tech" as Tech
+participant "ShowGenerationUI" as UI
+participant "ShowGenerationController" as Controller
+participant "ShowProposalRepository" as Repo
+
+Tech -> UI : Listar propostas ACEITAS
+UI -> Controller : listAcceptedProposals()
+Controller -> Repo : findAll()
+Repo --> Controller : List<ShowProposal>
+Controller --> UI : List<ShowProposal>
+UI -> Tech : Mostra propostas
+
+Tech -> UI : Seleciona proposta
+UI -> Controller : generateHighLevelDescription(proposal)
+Controller --> UI : descrição do show
+UI -> Tech : Mostra descrição
+
+Tech -> UI : Aceita geração do show
+UI -> Controller : acceptShowGeneration(proposal)
+Controller -> Repo : save(proposal com status GENERATED)
+Repo --> Controller : proposta atualizada
+Controller --> UI : Confirmação
+UI -> Tech : Mostra resultado
+@enduml

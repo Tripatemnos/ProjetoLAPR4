@@ -1,0 +1,28 @@
+===== RELATÓRIO DE SIMULAÇÃO =====
+Número total de drones: 10
+Estados de execução:
+  Drone 0: Terminado
+  Drone 1: Terminado
+  Drone 2: Terminado
+  Drone 3: Terminado
+  Drone 4: Terminado
+  Drone 5: Terminado
+  Drone 6: Terminado
+  Drone 7: Terminado
+  Drone 8: Terminado
+  Drone 9: Terminado
+
+Total de colisões: 10
+Detalhes das colisões:
+  Passo 1 - Drone 2 (2,1,5) e Drone 7 (3,1,7) - Distância: 2.24
+  Passo 1 - Drone 2 (2,1,5) e Drone 9 (3,2,6) - Distância: 1.73
+  Passo 1 - Drone 5 (3,4,4) e Drone 6 (3,2,2) - Distância: 2.83
+  Passo 1 - Drone 5 (3,4,4) e Drone 9 (3,2,6) - Distância: 2.83
+  Passo 1 - Drone 7 (3,1,7) e Drone 9 (3,2,6) - Distância: 1.41
+  Passo 1 - Drone 2 (2,1,5) e Drone 7 (3,1,7) - Distância: 2.24
+  Passo 1 - Drone 2 (2,1,5) e Drone 9 (3,2,6) - Distância: 1.73
+  Passo 1 - Drone 5 (3,4,4) e Drone 6 (3,2,2) - Distância: 2.83
+  Passo 1 - Drone 5 (3,4,4) e Drone 9 (3,2,6) - Distância: 2.83
+  Passo 1 - Drone 7 (3,1,7) e Drone 9 (3,2,6) - Distância: 1.41
+
+Resultado da validação: REPROVADO

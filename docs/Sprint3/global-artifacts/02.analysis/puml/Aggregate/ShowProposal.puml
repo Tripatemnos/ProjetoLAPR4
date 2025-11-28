@@ -1,0 +1,38 @@
+@startuml
+package "ShowProposal" <<aggregate>> {
+  class ShowProposal <<Entity>> <<Root>> {
+    - proposalId: Identity
+  }
+
+  class PreviewVideo <<value>>{}
+  class CustomerFeedback <<value>>{}
+  class Name <<value>>{}
+  class Duration <<value>>{}
+  class DateTime <<value>>{}
+  class Address <<value>>{}
+  class Price <<value>>{}
+  class DSLDescription <<value>>{}
+  class DroneNumber <<value>>{}
+
+  enum ProposalStatus {
+    DRAFT
+    SIMULATED
+    SENT
+    CUSTOMERACCEPTED
+    ACCEPTED
+    REJECTED
+    GENERATED
+  }
+
+  ShowProposal --> "1" PreviewVideo
+  ShowProposal --> "0..*" CustomerFeedback
+  ShowProposal --> "1" Name : has
+  ShowProposal --> "1" Duration : has
+  ShowProposal --> "1" DateTime : has
+  ShowProposal --> "1" Address : has
+  ShowProposal --> "1" Price : has
+  ShowProposal --> "1" DSLDescription : has
+  ShowProposal --> "1" DroneNumber : has
+  ShowProposal --> ProposalStatus
+}
+@enduml

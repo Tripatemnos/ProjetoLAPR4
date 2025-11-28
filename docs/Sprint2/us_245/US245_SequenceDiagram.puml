@@ -1,0 +1,54 @@
+@startuml
+actor "Show Designer" as SD
+entity "UI (Console/Web)" as UI
+control "FigureCategoryController" as CTRL
+participant "FigureCategory" as FC
+participant "FigureCategoryService" as SVC
+entity "FigureCategoryRepository" as Repo
+database "Database" as DB
+
+activate UI
+SD -> UI : requests to add a new Figure Category
+UI --> SD : request data
+SD -> UI : data (category name)
+
+note right of SD
+  O nome da categoria deve ser único
+  (case-insensitive) no sistema.
+end note
+
+UI -> CTRL : addCategory(name)
+activate CTRL
+CTRL -> SVC : addCategory(name)
+activate SVC
+
+SVC -> Repo : existsByNameIgnoreCase(name)
+activate Repo
+Repo -> DB : SELECT * FROM FigureCategory WHERE lower(name) = lower(?)
+activate DB
+DB --> Repo : no result (name is unique)
+deactivate DB
+Repo --> SVC : false
+deactivate Repo
+
+SVC -> FC : new(name, status=ACTIVE)
+activate FC
+deactivate FC
+
+group Persistência
+SVC -> Repo : save(FigureCategory)
+activate Repo
+Repo -> DB : INSERT INTO FigureCategory (name, status)
+DB --> Repo : inserted
+deactivate Repo
+end group
+
+SVC --> CTRL : confirmation success
+deactivate SVC
+
+CTRL --> UI : success message
+deactivate CTRL
+
+UI --> SD : confirmation
+deactivate UI
+@enduml

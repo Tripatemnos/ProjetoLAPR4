@@ -1,0 +1,12 @@
+@startuml
+left to right direction
+
+actor "Show Designer" as SD
+
+package "Figure Category Management" {
+  usecase "Edit Figure Category" as UC_Edit
+}
+
+SD --> UC_Edit
+
+@enduml

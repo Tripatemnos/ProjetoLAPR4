@@ -1,0 +1,58 @@
+@startuml
+actor "Drone Tech" as DT
+entity "UI" as UI
+control "EditMaintenanceTypeController" as CTRL
+participant "EditMaintenanceTypeService" as SVC
+entity "ListMaintenanceTypeService" as ReportingSVC
+entity "MaintenanceTypeReportingRepository" as ReportingRepo
+entity "MaintenanceTypeRepository" as Repo
+database "Database" as DB
+
+activate UI
+DT -> UI : requests to edit a maintenance type
+UI -> CTRL : listAllMaintenanceTypes()
+activate CTRL
+CTRL -> ReportingSVC : listAllMaintenanceTypes()
+activate ReportingSVC
+ReportingSVC -> ReportingRepo : listAll()
+activate ReportingRepo
+ReportingRepo -> DB : SELECT * FROM MaintenanceType
+activate DB
+DB --> ReportingRepo : result list
+ReportingRepo --> ReportingSVC : Iterable<MaintenanceType>
+ReportingSVC -> ReportingSVC : convert to List<MaintenanceTypeDTO>
+ReportingSVC --> CTRL : List<MaintenanceTypeDTO>
+deactivate ReportingSVC
+CTRL --> UI : List<MaintenanceTypeDTO>
+deactivate CTRL
+UI --> DT : display maintenance types
+DT -> UI : select type, provide new name/description
+UI -> CTRL : editMaintenanceType(id, newName, newDescription)
+activate CTRL
+CTRL -> SVC : editMaintenanceType(id, newName, newDescription)
+activate SVC
+SVC -> Repo : ofIdentity(id)
+activate Repo
+Repo -> DB : SELECT * FROM MaintenanceType WHERE id = ?
+DB --> Repo : MaintenanceType
+Repo --> SVC : MaintenanceType
+deactivate Repo
+SVC -> SVC : check if existsByMaintenanceType(id)
+SVC -> Repo : existsByMaintenanceType(id)
+activate Repo
+Repo -> DB : SELECT COUNT(*) FROM MaintenanceRecord WHERE type_id = ?
+DB --> Repo : count
+Repo --> SVC : boolean
+SVC -> SVC : update entity fields
+SVC -> Repo : save(MaintenanceType)
+Repo -> DB : UPDATE MaintenanceType SET name = ?, description = ? WHERE id = ?
+DB --> Repo : update ok
+Repo --> SVC : MaintenanceType
+SVC -> SVC : convert to MaintenanceTypeDTO
+SVC --> CTRL : MaintenanceTypeDTO
+deactivate SVC
+CTRL --> UI : success/failure message
+deactivate CTRL
+UI --> DT : confirmation
+deactivate UI
+@enduml

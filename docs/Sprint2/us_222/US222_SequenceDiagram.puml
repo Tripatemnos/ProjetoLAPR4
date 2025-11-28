@@ -1,0 +1,46 @@
+@startuml
+actor "CRM Collaborator" as CRM
+entity "UI (Console/Web)" as UI
+participant "ListRepresentativesController" as Controller
+participant "Customer" as C
+participant "CustomerRepresentative" as CR
+entity "CustomersRepository" as Repo
+entity "CustomerRepresentativeRepository" as CRR
+database "Database" as DB
+
+activate UI
+CRM -> UI : requests to list customer representatives
+UI --> CRM : display list of customers
+CRM -> UI : select the customer (customerId)
+
+UI -> Controller : listRepresentatives(customerId)
+deactivate UI
+
+activate Controller
+Controller -> Repo : findById(customerId)
+activate Repo
+Repo -> DB : SELECT * FROM Customer WHERE customerID = ?
+activate DB
+DB --> Repo : customer record
+deactivate DB
+Repo --> C : Customer aggregate
+deactivate Repo
+
+' Obter representantes ativos do cliente
+activate C
+C -> CRR : findActiveRepresentativesByCustomer(customerId)
+deactivate C
+
+activate CRR
+CRR -> DB : SELECT * FROM CustomerRepresentative \nWHERE customerID = ? AND status = 'ACTIVE'
+activate DB
+DB --> CRR : list of representative records
+deactivate DB
+CRR --> Controller : activeRepresentatives
+deactivate CRR
+
+Controller --> UI : list CustomerRepresentative (DTO)
+activate UI
+UI --> CRM : display list (name, email, position)
+deactivate UI
+@enduml

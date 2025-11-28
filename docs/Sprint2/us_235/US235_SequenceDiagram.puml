@@ -1,0 +1,16 @@
+@startuml
+actor "CRM Collaborator or CRM Manager" as User
+participant "RequestShowUI" as UI
+participant "RequestShowController" as Controller
+participant "RequestShowRepository" as Repo
+
+
+User -> UI : Ask to List Show request from a customer
+
+UI -> Controller : Send the request to list the show requests and the customer ID
+Controller  -> Repo : Send the request to list the show requests
+Repo -> Controller : Send the list and the success message
+Controller -> UI : Send the list from a customer and success message
+UI -> User : Send a list of show requests and success message
+
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+package "ShowRequest" <<aggregate>> {
+  class ShowRequest <<Entity>> <<Root>> {
+    - showId: Identity
+  }
+
+  class Name <<value>>{}
+  class Duration <<value>>{}
+  class DateTime <<value>>{}
+  class Address <<value>>{}
+  class Price <<value>>{}
+  class DSLDescription <<value>>{}
+
+  enum RequestStatus {
+    CREATED
+    IN_ANALYSIS
+    <CANCELLED>
+  }
+
+  ShowRequest "1" --> "1" DSLDescription
+  ShowRequest --> "1" Name : has
+  ShowRequest --> "1" Duration : has
+  ShowRequest --> "1" DateTime : has
+  ShowRequest --> "1" Address : has
+  ShowRequest --> "1" Price : has
+  ShowRequest --> RequestStatus
+}
+@enduml

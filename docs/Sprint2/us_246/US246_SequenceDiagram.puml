@@ -1,0 +1,63 @@
+@startuml
+actor "Show Designer" as SD
+entity "UI (Console/Web)" as UI
+control "FigureCategoryController" as CTRL
+participant "FigureCategoryService" as SVC
+participant "FigureCategory" as FC
+entity "FigureCategoryRepository" as Repo
+database "Database" as DB
+
+activate UI
+SD -> UI : requests to edit category name
+UI --> SD : request data
+SD -> UI : data (categoryId, newName)
+
+note right of SD
+  Apenas categorias ativas podem ser editadas.
+  O novo nome deve ser único (case-insensitive).
+end note
+
+UI -> CTRL : editCategory(categoryId, newName)
+activate CTRL
+CTRL -> SVC : editCategory(categoryId, newName)
+activate SVC
+
+SVC -> Repo : findById(categoryId)
+activate Repo
+Repo -> DB : SELECT * FROM FigureCategory WHERE id = ?
+activate DB
+DB --> Repo : existing category
+deactivate DB
+Repo --> SVC : category
+deactivate Repo
+
+SVC -> FC : validateStateAndApplyNewName(newName)
+activate FC
+deactivate FC
+
+SVC -> Repo : existsByNameIgnoreCase(newName)
+activate Repo
+Repo -> DB : SELECT * FROM FigureCategory WHERE lower(name) = lower(?)
+activate DB
+DB --> Repo : no result (name is unique)
+deactivate DB
+Repo --> SVC : false
+deactivate Repo
+
+group Persistência
+SVC -> Repo : save(updatedCategory)
+activate Repo
+Repo -> DB : UPDATE FigureCategory SET name = ? WHERE id = ?
+DB --> Repo : updated
+deactivate Repo
+end group
+
+SVC --> CTRL : success
+deactivate SVC
+
+CTRL --> UI : confirmation
+deactivate CTRL
+
+UI --> SD : success message
+deactivate UI
+@enduml

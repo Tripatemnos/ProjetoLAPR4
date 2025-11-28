@@ -1,0 +1,10 @@
+@startuml
+left to right direction
+actor "Drone Tech" as Tech
+
+rectangle "Figure Analysis System" {
+    usecase "Deploy DSL Plugin" as UC340
+}
+
+Tech --> UC340
+@enduml

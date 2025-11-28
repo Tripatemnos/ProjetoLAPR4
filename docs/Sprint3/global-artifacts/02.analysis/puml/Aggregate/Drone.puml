@@ -1,0 +1,26 @@
+@startuml
+package "Drone" <<aggregate>> {
+  class Drone <<Entity>> <<Root>> {}
+  class SerialNumber <<value>>{}
+  class UsageTime <<value>>{}
+  class Syntax <<value>>{}
+
+  enum DroneStatus {
+    ACTIVE
+    DAMAGED
+    MAINTENANCE
+    INACTIVE
+  }
+
+  enum SyntaxStatus {
+    ACCEPTED
+    REJECTED
+  }
+
+  Drone -- DroneStatus
+  Drone "0..*" --> "1" SerialNumber
+  Drone "0..*" --> "1" UsageTime
+  Drone "0..*" --> "1" Syntax
+  Syntax - SyntaxStatus
+}
+@enduml

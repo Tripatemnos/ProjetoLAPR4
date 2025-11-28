@@ -1,0 +1,71 @@
+@startuml
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+class User {
+  - userId: UUID
+  - username: String
+  - email: EmailAddress
+  - firstName: String
+  - lastName: String
+  - roles: UserRole
+  - status: UserStatus
+
+  + enable(): void
+  + disable(): void
+  + isActive(): boolean
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+class EmailAddress {
+  - value: String
+  + isValid(): boolean
+}
+
+enum UserRole {
+    ADMIN
+    MANAGER_CRM
+    COLLABORATOR_CRM
+    SHOW_DESIGNER
+    DRONE_TECH
+    CUSTOMER
+  }
+
+class UserRepository {
+  + findById(userId: UUID): User
+  + save(user: User): void
+  + findAll(): List<User>
+}
+
+class UserController {
+  + getUsers(): List<User>
+  + getUser(userId: UUID): User
+  + disableEnableUser(userId: UUID): void
+}
+
+class UserManagementUI {
+  + displayUsers(users: List<User>): void
+  + displayUserDetails(user: User): void
+  + confirmAction(): boolean
+}
+
+UserController --> UserRepository
+UserController --> User
+UserManagementUI --> UserController
+User --> EmailAddress
+User --> UserRole
+User --> UserStatus
+
+@enduml

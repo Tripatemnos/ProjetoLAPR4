@@ -1,0 +1,67 @@
+<program> ::= { <statement> }
+<version> ::= DSL version <number> . <number> . <number>
+
+<statement> ::= <declaration_stmt>
+              | <command_stmt>
+              | <comment_stmt>
+
+<comment_stmt> ::= // comentário de linha
+                 | /* comentário de bloco */
+
+<declaration_stmt> ::= var <id> : <type_spec> = <expression> ;
+
+<type_spec> ::= position
+             | point
+             | vector
+             | linear_velocity
+             | angular_velocity
+             | distance
+             | time
+
+<command_stmt> ::= <takeoff_cmd>
+                 | <land_cmd>
+                 | <move_cmd>
+                 | <move_path_cmd>
+                 | <hover_cmd>
+                 | <lights_on_cmd>
+                 | <lights_off_cmd>
+                 | <blink_cmd>
+                 | <move_circle_cmd>
+
+<takeoff_cmd> ::= takeoff [ at <expression> ] [ with <expression> ] ;
+<land_cmd> ::= land [ with <expression> ] ;
+<move_cmd> ::= move to <expression> [ with <expression> ] [ for <expression> ] ;
+<move_path_cmd> ::= move path <expression> [ with <expression> ] ;
+<hover_cmd> ::= hover for <expression> ;
+<lights_on_cmd> ::= lights_on ;
+<lights_off_cmd> ::= lights_off ;
+<blink_cmd> ::= blink [ period <expression> ] ;
+<move_circle_cmd> ::= move_circle center <expression>
+                      ( angle <expression> | duration <expression> )
+                      with <expression> ;
+
+<expression> ::= <literal_value>
+              | <id>
+              | <coordinate_literal>
+              | <path_literal>
+              | ( <expression> )
+              | <expression> <op> <expression>
+
+<op> ::= + | - | * | /
+
+<literal_value> ::= <float_val> [ <unit> ]
+                 | <int_val> [ <unit> ]
+                 | PI
+
+<coordinate_literal> ::= ( <term> { , <term> } )
+
+<term> ::= <literal_value> | <id>
+
+<path_literal> ::= [ ( <coordinate_literal> | <id> ) { , ( <coordinate_literal> | <id> ) } ]
+
+<unit> ::= m | ms | rad/s | m/s
+
+<float_val> ::= <int_val> . <int_val> | . <int_val>
+<int_val> ::= {0-9}
+
+<id> ::= (a-zA-Z){a-zA-Z0-9}

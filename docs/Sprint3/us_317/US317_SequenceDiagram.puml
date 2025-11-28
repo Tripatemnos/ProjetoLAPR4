@@ -1,0 +1,53 @@
+@startuml
+actor "CRM Collaborator" as CRM
+entity "UI (Web/Console)" as UI
+participant "AcceptProposalController" as Controller
+entity "ShowProposalRepository" as Repo
+entity "ShowProposalDTO" as DTO
+database "Database" as DB
+
+activate UI
+activate CRM
+CRM -> UI : pedir proposals (CUSTOMERACCEPTED)
+UI -> Controller : getProposalsByStatus(CUSTOMERACCEPTED)
+activate Controller
+Controller -> Repo : findByStatus(CUSTOMERACCEPTED)
+activate Repo
+Repo -> DB : SELECT * FROM ShowProposal WHERE status = 'CUSTOMERACCEPTED'
+activate DB
+DB --> Repo : lista de proposals
+Repo --> Controller : lista de proposals
+Controller -> DTO : map ShowProposal para ShowProposalDTO
+activate DTO
+DTO --> Controller : lista de DTOs
+deactivate DTO
+Controller --> UI : lista de DTOs
+UI --> CRM : mostrar lista de proposals
+
+deactivate DB
+deactivate Repo
+deactivate Controller
+
+CRM -> UI : seleciona ShowProposal (proposalId) da lista
+UI -> Controller : markAsAccepted(proposalId)
+deactivate UI
+activate Controller
+Controller -> Repo : findById(proposalId)
+activate Repo
+Repo -> DB : SELECT * FROM ShowProposal WHERE id = ?
+activate DB
+DB --> Repo : proposal data
+Repo --> Controller : ShowProposal
+Controller -> Controller : validar customerDecision == CUSTOMERACCEPTED
+Controller -> Controller : proposal.setStatus(ACCEPTED)
+Controller -> Repo : save(proposal)
+Repo -> DB : UPDATE ShowProposal SET status=ACCEPTED
+DB --> Repo : update success
+Repo --> Controller : success
+Controller --> UI : display confirmation
+UI --> CRM : proposta marcada como aceite
+
+deactivate DB
+deactivate Repo
+deactivate Controller
+@enduml

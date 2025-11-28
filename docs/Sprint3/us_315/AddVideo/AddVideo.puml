@@ -1,0 +1,28 @@
+@startuml
+actor "CRM Collaborator" as CRM
+participant "AddVideoToProposalUI" as UI
+participant "AddVideoToProposalController" as Controller
+participant "ShowProposalRepository" as Repo
+
+CRM -> UI : Seleciona "Adicionar Vídeo" para Proposta
+UI -> Controller : listProposalsWithoutVideo()
+Controller -> Repo : findAcceptedProposalsWithoutVideo()
+Repo --> Controller : propostas sem vídeo
+Controller --> UI : lista de propostas
+
+UI -> CRM : Mostra propostas e pede seleção
+CRM -> UI : Seleciona proposta, fornece caminho do vídeo\n pede confirmação
+UI -> Controller : addVideoToProposal(proposta, videoPath)
+Controller -> Repo : ofIdentity(propostaId)
+Repo --> Controller : proposta encontrada
+
+alt Proposta elegível
+    Controller -> Repo : save(proposta com PreviewVideo)
+    Repo --> Controller : proposta atualizada
+    Controller --> UI : sucesso
+else Proposta não encontrada ou não elegível
+    Controller --> UI : erro
+end
+
+UI --> CRM : Mostra resultado (sucesso/erro)
+@enduml

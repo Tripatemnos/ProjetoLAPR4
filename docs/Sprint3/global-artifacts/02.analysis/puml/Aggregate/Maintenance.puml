@@ -1,0 +1,15 @@
+@startuml
+package "Maintenance" <<aggregate>> {
+  class MaintenanceRecord <<Root>> <<Entity>> {}
+
+  class StartingDate <<value>>{}
+  class EndingDate <<value>>{}
+  class DSLDescription <<value>>{}
+  class ResetsUsage <<value>>{}
+
+  MaintenanceRecord --> "1" StartingDate : has
+  MaintenanceRecord --> "1" EndingDate : has
+  MaintenanceRecord --> "1" DSLDescription : has
+  MaintenanceRecord --> "1" ResetsUsage : has
+}
+@enduml

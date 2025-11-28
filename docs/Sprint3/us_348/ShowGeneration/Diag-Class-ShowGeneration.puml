@@ -1,0 +1,40 @@
+@startuml
+class ShowGenerationUI
+class ShowGenerationController
+class ShowGenerationService
+
+class ShowProposal {
+  +UUID showProposalId
+  +Name name
+  +ProposalStatus proposalStatus
+  +List<Figure> figures
+  +void changeStatus(ProposalStatus)
+}
+
+class Figure {
+  +UUID figureId
+  +Name name
+  +String parameters
+}
+
+enum ProposalStatus {
+  DRAFT
+  SENT
+  SIMULATED
+  ACCEPTED
+  REJECTED
+  GENERATED
+}
+
+class ShowProposalRepository {
+  +Iterable<ShowProposal> findAll()
+  +ShowProposal save(ShowProposal)
+}
+
+ShowGenerationUI --> ShowGenerationController
+ShowGenerationController --> ShowGenerationService
+ShowGenerationController --> ShowProposalRepository
+ShowGenerationService ..> ShowProposal
+ShowProposal o-- Figure
+ShowProposal --> ProposalStatus
+@enduml

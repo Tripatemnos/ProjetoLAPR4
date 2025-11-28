@@ -1,0 +1,17 @@
+@startuml
+actor "CRM Collaborator" as User
+boundary UI
+control AddFigureToProposalController
+entity ShowProposalService
+entity ShowProposal
+
+User -> UI : Seleciona proposta e figura
+UI -> AddFigureToProposalController : addFigureToProposal()
+AddFigureToProposalController -> ShowProposalService : addFigureToProposal(proposalId, figureId)
+ShowProposalService -> ShowProposal : getProposal(proposalId)
+ShowProposalService -> Figure : getFigure(figureId)
+ShowProposalService -> ShowProposal : addFigure(figura)
+ShowProposal -> ShowProposalService : valida figura consecutiva
+ShowProposalService -> AddFigureToProposalController : resultado
+AddFigureToProposalController -> UI : feedback
+@enduml

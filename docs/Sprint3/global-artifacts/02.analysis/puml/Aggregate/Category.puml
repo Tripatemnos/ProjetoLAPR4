@@ -1,0 +1,19 @@
+@startuml
+package "Category" <<aggregate>> {
+  class Category <<Entity>> <<Root>> {
+    - categoryId: name
+  }
+
+  class Name <<value>> {
+    - categoryName: String
+  }
+
+  enum CategoryStatus {
+    ACTIVE
+    INACTIVE
+  }
+
+  Category --> "1" Name: has
+  Category --> "1" CategoryStatus: has
+}
+@enduml

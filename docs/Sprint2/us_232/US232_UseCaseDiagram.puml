@@ -1,0 +1,14 @@
+@startuml
+left to right direction
+actor "CRM Collaborator" as CRM
+
+rectangle "Figure Catalogue System" {
+    usecase "List Public Figures" as UC231
+    usecase "Search Figures by Category/Keyword" as UC232
+}
+
+CRM --> UC231
+CRM --> UC232
+UC232 --> UC231 : <<extends>>
+
+@enduml

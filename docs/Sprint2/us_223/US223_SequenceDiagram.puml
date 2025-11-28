@@ -1,0 +1,95 @@
+@startuml
+actor "CRM Collaborator" as CRM
+entity "UI (Console/Web)" as UI
+participant "EditRepController" as Controller
+participant "CustomerRepresentative" as CR
+entity "CustomerRepository" as CRRepo
+participant "Customer" as C
+entity "UsersRepository" as URepo
+participant "User" as U
+database "Database" as DB
+
+activate UI
+CRM -> UI : requests to edit a Representative
+UI --> CRM : request data (phoneNumber, email)
+CRM -> UI : data (phoneNumber, email)
+
+UI -> Controller : editRepresentative( phoneNumber, email)
+deactivate UI
+
+activate Controller
+Controller -> CRRepo : findById(repId)
+
+note right of Controller
+  Verificar que o representante existe
+end note
+
+activate CRRepo
+CRRepo -> DB : SELECT * FROM CustomerRepresentative WHERE id = ?
+activate DB
+DB --> CRRepo : representative record
+deactivate DB
+CRRepo --> Controller
+deactivate CRRepo
+
+activate Controller
+Controller -> URepo : findByEmail(email)
+deactivate Controller
+
+activate URepo
+URepo -> DB : SELECT * FROM User WHERE email = ?
+activate DB
+DB --> URepo : user record (if any)
+deactivate DB
+URepo --> Controller : user info
+deactivate URepo
+
+alt email duplicado
+    Controller --> UI : error "Email já existe"
+    activate UI
+    UI --> CRM : display error
+    deactivate UI
+end
+
+activate Controller
+Controller -> CR : updateInfo(phoneNumber, email)
+
+activate CR
+CR --> Controller : updated CR
+deactivate CR
+
+group Persistência (Repos + DB)
+    Controller -> CRRepo : save(updated CR)
+    activate CRRepo
+    CRRepo -> DB : UPDATE CustomerRepresentative SET phoneNumber=?, email=?, position=? WHERE id=?
+
+    activate DB
+    DB --> CRRepo
+    deactivate DB
+    deactivate CRRepo
+
+    Controller -> URepo : findByEmail(oldEmail)
+    activate URepo
+    URepo -> DB : SELECT * FROM User WHERE email = oldEmail
+    activate DB
+    DB --> URepo : user entity
+    deactivate DB
+    URepo --> Controller : user entity
+
+    Controller -> URepo : save(updated User)
+deactivate Controller
+    activate URepo
+    URepo -> DB : UPDATE User SET email=?, phoneNumber=? WHERE id=?
+    activate DB
+    DB --> URepo
+    deactivate user
+    deactivate DB
+    deactivate URepo
+    deactivate URepo
+end
+URepo --> Controller
+Controller --> UI : success
+activate UI
+UI --> CRM : display confirmation
+deactivate UI
+@enduml

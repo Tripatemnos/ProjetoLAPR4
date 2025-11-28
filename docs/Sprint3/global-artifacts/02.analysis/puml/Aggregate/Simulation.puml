@@ -1,0 +1,50 @@
+@startuml
+package "Simulation" <<aggregate>> {
+  class Simulation <<Entity>> <<Root>> {
+    - simulationId: Identity
+  }
+
+  class TxtFileCoordinates <<file>> {
+    - 3DCoordinates : INTERGER
+    - DroneID : INTERGER
+  }
+
+  class TxtFileConfiguration <<file>> {
+    - ColisionDistance:  float
+    - MaximaCordinates: INTERGER
+    - MAX_DRONES : INTERGER
+    - MAX_STEPS : INTERGER
+    - MAX_POSITIONS : INTERGER
+    - MAX_LINE : INTERGER
+    - MAX_COLLISIONS : INTERGER
+  }
+
+  class TxtFieReport <<file>> {
+    - collisions: INTERGER
+    - steps: INTERGER
+    - positions: INTERGER
+    - drones: INTERGER
+    - Status: String
+  }
+
+  class Collision <<Value>> {}
+
+  class SimulationReport <<Entity>> {
+    - reportId: Identity
+  }
+
+  enum SimulationReportStatus {
+    COMPLETED
+    FAILED
+  }
+
+  TxtFileConfiguration --> "1" Simulation
+  TxtFileCoordinates --> "1" Simulation
+  SimulationReport --> "1" SimulationReportStatus
+  SimulationReport --> "1" TxtFieReport : has
+  SimulationReport <-- "0..*" Collision : Register
+  Simulation "1" --> "0..1" ShowProposal : simulates
+  Simulation "1" *--> Collision : detected
+  Simulation "1" *-- "0..*" SimulationReport : generates
+}
+@enduml

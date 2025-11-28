@@ -1,0 +1,35 @@
+@startuml
+actor "Drone Tech" as DT
+entity "UI" as UI
+control "ListMaintenanceTypeController" as CTRL
+participant "ListMaintenanceTypeService" as SVC
+entity "MaintenanceTypeReportingRepository" as Repo
+database "Database" as DB
+
+activate UI
+DT -> UI : requests to list maintenance types
+
+UI -> CTRL : listAllMaintenanceTypes()
+activate CTRL
+CTRL -> SVC : listAllMaintenanceTypes()
+activate SVC
+
+SVC -> Repo : listAll()
+activate Repo
+Repo -> DB : SELECT * FROM MaintenanceType
+activate DB
+DB --> Repo : result list
+Deactivate DB
+Repo --> SVC : Iterable<MaintenanceType>
+deactivate Repo
+
+SVC -> SVC : convert to List<MaintenanceTypeDTO>
+SVC --> CTRL : List<MaintenanceTypeDTO>
+deactivate SVC
+
+CTRL --> UI : List<MaintenanceTypeDTO>
+deactivate CTRL
+
+UI --> DT : display maintenance types
+deactivate UI
+@enduml

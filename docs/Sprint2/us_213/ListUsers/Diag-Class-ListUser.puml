@@ -1,0 +1,54 @@
+@startuml
+class User {
+    - id: Long
+    - username: String
+    - email: EmailAddress
+    - roles: UserRole
+    - status: UserStatus
+}
+
+class EmailAddress {
+    - value: String
+    + isValid(): Boolean
+}
+
+enum UserStatus {
+    ACTIVE
+    INACTIVE
+}
+
+enum UserRole {
+    ADMIN
+    MANAGER_CRM
+    COLLABORATOR_CRM
+    DRONETECH
+    CUSTOMER
+}
+
+class UserDTO {
+    + name: String
+    + email: String
+    + roles: List<String>
+    + status: String
+}
+
+class UserRepository {
+    + findUsers(filters: Map<String, Object>, pagination: Pagination): List<User>
+}
+
+class UserService {
+    + getUsers(filters: Map<String, Object>, pagination: Pagination): List<UserDTO>
+}
+
+class UserController {
+    + getUserList(filters: Map<String, Object>, pagination: Pagination): List<UserDTO>
+}
+
+User "1" --> "1..*" UserRole
+User "1" --> "1" EmailAddress
+User "1" --> "1" UserStatus
+UserService --> UserRepository
+UserController --> UserService
+UserService --> UserDTO
+UserDTO --> User
+@enduml

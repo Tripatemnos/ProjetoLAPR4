@@ -1,0 +1,54 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rect
+skinparam defaultFontName FG Virgil
+skinparam shadowing false
+
+actor Admin as Actor
+participant DeactivateUserUI as UI <<presentation>>
+participant DeactivateUserController as Controller <<application>>
+participant UserRepository as Repository <<repository>>
+participant "SystemUser" as Domain <<domain>>
+
+' Admin inicia a desativação de usuários
+Actor --> UI: Select "Deactivate User"
+activate UI
+
+' Carregar usuários ativos
+UI -> Controller: activeUsers()
+activate Controller
+Controller -> Repository: findActiveUsers()
+activate Repository
+Repository --> Controller: List<SystemUser>
+deactivate Repository
+Controller --> UI: List of Active Users
+deactivate Controller
+
+UI --> Actor: Show List of Active Users
+deactivate UI
+
+' Admin seleciona um usuário
+Actor --> UI: Select specific User
+activate UI
+
+UI -> Controller: deactivateUser(userId)
+activate Controller
+Controller -> Repository: findById(userId)
+activate Repository
+Repository --> Controller: SystemUser
+deactivate Repository
+
+Controller -> Domain: deactivate()
+note right of Domain: User status changes to INACTIVE
+
+Controller -> Repository: save(user)
+activate Repository
+Repository --> Controller: OK
+deactivate Repository
+
+Controller --> UI: User deactivated
+deactivate Controller
+
+UI --> Actor: Show updated user status
+deactivate UI
+@enduml

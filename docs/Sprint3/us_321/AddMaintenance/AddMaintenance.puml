@@ -1,0 +1,32 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rect
+skinparam defaultFontName FG Virgil
+skinparam shadowing false
+
+actor DroneTech as Actor
+participant AddMaintenanceTypeUI as UI <<presentation>>
+participant AddMaintenanceTypeController as Controller <<application>>
+participant MaintenanceType as Entity <<domain>>
+database MaintenanceTypeRepository as Repository <<repository>>
+
+Actor -> UI: Solicita adicionar tipo de manutenção
+activate UI
+    UI -> Actor: Solicita nome e descrição
+    Actor -> UI: Fornece dados
+
+    UI -> Controller: addMaintenanceType(name, description)
+    activate Controller
+         Controller -> Repository: findMaintenanceByName(nameVO)
+        alt Nome já existe
+            Controller -> UI: Lança exceção (nome duplicado)
+        else
+            Controller -> Entity: new MaintenanceType(UUID, nameVO, descVO)
+            Controller -> Repository: save(maintenanceType)
+            Controller -> UI: Retorna sucesso
+        end
+    deactivate Controller
+
+    UI -> Actor: Mostra resultado
+deactivate UI
+@enduml

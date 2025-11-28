@@ -1,0 +1,10 @@
+@startuml
+package "MaintenanceType" <<aggregate>> {
+  class MaintenanceType <<Root>> <<Entity>> {}
+  class Name <<value>>{}
+  class Description <<value>>{}
+
+  MaintenanceType --> "1" Name : has
+  MaintenanceType --> "1" Description: has
+}
+@enduml

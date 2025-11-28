@@ -1,0 +1,44 @@
+@startuml
+actor "Drone Tech" as DT
+entity "UI (Console/Web)" as UI
+control "DroneModelController" as CTRL
+participant "DroneModelService" as SVC
+entity "DroneModelRepository" as ModelRepo
+entity "DroneLanguageRepository" as LangRepo
+database "Database" as DB
+
+activate UI
+DT -> UI : requests to set language for a Drone Model
+UI --> DT : request modelId and languageId
+DT -> UI : modelId, languageId
+
+UI -> CTRL : setLanguage(modelId, languageId)
+activate CTRL
+CTRL -> SVC : setLanguage(modelId, languageId)
+activate SVC
+
+SVC -> ModelRepo : findByModelId(modelId)
+activate ModelRepo
+ModelRepo -> DB : SELECT * FROM DroneModel WHERE modelId = ?
+DB --> ModelRepo : DroneModel found
+ModelRepo --> SVC : DroneModel
+deactivate ModelRepo
+
+SVC -> LangRepo : findByLanguageId(languageId)
+activate LangRepo
+LangRepo -> DB : SELECT * FROM DroneLanguage WHERE languageId = ?
+DB --> LangRepo : DroneLanguage found
+LangRepo --> SVC : DroneLanguage
+deactivate LangRepo
+
+SVC -> DroneModel : associateLanguage(language)
+SVC -> ModelRepo : save(DroneModel)
+ModelRepo -> DB : UPDATE DroneModel SET language_id = ?
+DB --> ModelRepo : updated
+deactivate SVC
+
+SVC --> CTRL : success
+deactivate CTRL
+CTRL --> UI : confirmation
+UI --> DT : language associated
+@enduml

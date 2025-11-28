@@ -1,0 +1,31 @@
+@startuml
+actor "CRM Collaborator" as User
+participant "RequestShowUI" as UI
+participant "RequestShowController" as Controller
+participant "RequestShowRepository" as Repo
+
+
+User -> UI : Ask to Edit Show request from a customer and send the customer ID
+
+UI -> Controller : Send the request to list the show requests and the customer ID
+Controller  -> Repo : Send the request to list the show requests
+Repo -> Controller : Send the list
+Controller -> UI : Send the list from a customer
+UI -> User : Send a list of show requests
+User -> UI : Select the show request to edit and edit the information
+UI -> Controller : Send the request to edit in the list
+Controller -> Repo : Send the request to edit in the list
+Repo -> Repo : Edit the request and valide information.\n(information is invalid)
+Repo -> Controller : Send the fails message and whether you\n want to edit again or keep the previous one
+Controller -> UI : Send the fails message and whether you\n want to edit again or keep the previous one
+UI -> User : Send the fails message and whether you\n want to edit again or keep the previous one
+User -> UI : Cancel the edit or edit again
+UI -> Controller : Cancel the edit or edit again
+Controller -> Repo : Cancel the edit or edit again
+Repo -> Repo : Edit the request and valide information.\n(information is valid or cancel the edit)
+Repo -> Controller : Send the success message
+Controller -> UI : Send the success message
+UI -> User : Send the success message
+
+
+@enduml

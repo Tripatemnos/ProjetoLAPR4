@@ -1,0 +1,24 @@
+@startuml
+skinparam monochrome true
+
+title Use Case Diagram
+
+left to right direction
+
+actor "Project Manager" as pm
+
+usecase "US101 - Define Technical Constraints" as US101
+usecase "US102 - Setup GitHub Repository & Structure" as US102
+usecase "US103 - Configure Project Structure" as US103
+usecase "US104 - Setup CI Server with GitHub Actions" as US104
+usecase "US105 - Add Scripts for Build/Execution/Deployment" as US105
+usecase "US110 - Elaborate Domain Model using DDD" as US110
+
+pm --> US101
+pm --> US102
+pm --> US103
+pm --> US104
+pm --> US105
+pm --> US110
+
+@enduml

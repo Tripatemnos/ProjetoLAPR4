@@ -1,0 +1,484 @@
+@startuml
+' Definir estilo DDD
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam package {
+  BackgroundColor #D3D3D3
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+package "system " <<aggregate>>{
+
+  enum UserRole {
+    ADMIN
+    MANAGER_CRM
+    COLLABORATOR_CRM
+    SHOW_DESIGNER
+    DRONE_TECH
+    CUSTOMER
+  }
+
+  class ShodroneEmail <<value>> {
+    - localPart : String
+  }
+
+  class User <<Entity>> <<Root>> {
+  }
+
+  ShodroneEmail <-- "1" User
+  UserRole      <-- "1" User
+}
+package "Customer " <<aggregate>> {
+package "domain"  <<aggregate>> {
+
+  class Customer <<Entity>> <<Root>> {
+    - customerId: Identity
+  }
+
+  class VatNumber <<value>>{
+    }
+
+  class Address <<value>>{
+    }
+
+
+
+  class CustomerRepresentative <<Entity>> {
+    - representativeId: Identity
+    - email: String
+    - name: String
+  }
+    class Position <<value>>{
+      }
+
+  enum RepresentativeStatus {
+    ACTIVE
+    INACTIVE
+  }
+  enum CustomerStatus {
+      DELETED
+      INFRINGEMENT
+      CREATED
+    }
+enum CustomerPriority {
+      REGULAR
+      VIP
+    }
+
+}
+        package "service" <<aggregate>> {
+                class CustomerServices <<DomainService>>  {
+
+                }
+                class CustomerRepresentativeService <<DomainService>>  {
+
+                }
+            }
+
+        package "repository" <<aggregate>> {
+            interface CustomerRepository  {
+
+            }
+        }
+
+  Customer -->"1" VatNumber : has
+  Customer -->"1" CustomerStatus
+  Customer -->"1" CustomerPriority
+  Customer -->"1" Address : has
+  Customer -->"0..*" CustomerRepresentative : represented by
+  CustomerRepresentative --> Position : has
+  CustomerRepresentative --> RepresentativeStatus
+  CustomerServices ..> Customer
+  CustomerRepository ..> Customer
+    CustomerRepresentativeService ..> Customer
+  }
+
+
+  package "Figure " <<aggregate>> {
+
+  package "domain" <<aggregate>>{
+
+    class Figure <<Entity>> <<Root>> {
+      - figureId: Identity
+    }
+
+    class Description <<value>>{
+    }
+    class Version <<value>>{
+    }
+    class Category <<Entity>>{
+    }
+    class Keyword <<value>>{
+    }
+    class DSLCode <<value>>{
+    }
+    class DSLVersion<<Entity>>{
+    }
+
+    enum Status {
+      PRIVATE
+      PUBLIC
+    }
+
+   }
+
+    package "service" <<aggregate>>{
+      class FigureServices <<DomainService>> {
+      }
+      class CategoryServices <<DomainService>> {
+      }
+    }
+    package "repository"<<aggregate>>{
+      interface FigureRepository {
+      }
+        interface CategoryRepository {
+        }
+    }
+
+    Figure -->"1" Description : has
+    Figure -->"1" Version: has
+    Figure -->"1" Category: has
+    Figure -->"1" Keyword: has
+    Figure -->"1" DSLCode: has
+    Figure -->"1"DSLVersion: has
+    Figure -->"1"Customer: has a ID of
+    Figure --> Status
+    FigureServices ..> Figure
+    FigureRepository ..> Figure
+    CategoryServices ..> Figure
+    CategoryRepository ..> Category
+  }
+
+package "ShowRequest " <<aggregate>>{
+package "domain" <<aggregate>>{
+
+    class ShowRequest <<Entity>> <<Root>>{
+     - showRequestId: Identity
+    }
+
+     class Location <<value>>{
+     - coordinates: double
+     }
+     class DateTime <<value>>{
+     }
+     class Duration <<value>>{
+     }
+     class NumberOfDrones <<value>>{
+     }
+     class Description <<value>>{
+
+     }
+
+     ShowRequest "1" --> "1" Description
+
+   enum RequestStatus {
+     CREATED
+     IN_ANALYSIS
+     <CANCELLED>
+   }
+   }
+   package "service" <<aggregate>>{
+     class ShowRequestService <<DomainService>> {
+     }
+   }
+    package "repository" <<aggregate>>{
+      interface ShowRequestRepository {
+      }
+    }
+
+     ShowRequest --> "1" RequestStatus
+     ShowRequestService ..> ShowRequest
+     ShowRequestRepository ..> ShowRequest
+     ShowRequest --> RequestStatus
+     ShowRequest "1" --> "1" Location
+     ShowRequest "1" --> "1" DateTime
+     ShowRequest "1" --> "1" Duration
+     ShowRequest "1" --> "1" NumberOfDrones
+
+
+    User "1" --> "0..*" ShowRequest : manages
+}
+
+
+
+package "ShowProposal " <<aggregate>>{
+    package "domain" <<aggregate>>{
+   class ShowProposal <<Entity>><<Root>> {
+     - proposalId: Identity
+   }
+   class ProposalFigure <<Entity>> {
+     - figureId: Identity
+   }
+        class PreviewVideo <<value>>{
+        }
+        class CustomerFeedback <<value>>{
+        }
+        class AcceptanceEmail <<value>>{
+        }
+      enum ProposalStatus {
+        DRAFT
+        SENT
+        ACCEPTED
+        REJECTED
+      }
+
+
+
+     ShowRequest "1" --> "0..*" ShowProposal
+     ShowProposal --> "1" PreviewVideo
+     ShowProposal --> "1" CustomerFeedback
+     ShowProposal --> "0..*" AcceptanceEmail
+     ShowProposal --> ProposalStatus
+
+   class Position <<value>>{
+     }
+
+   ProposalFigure "1" --> "1" Figure : references
+     ProposalFigure "1" --> "1" Position : has
+
+   class AssignedDrones <<value>>{
+   }
+
+     class Quantity <<value>>{
+         }
+    }
+     AssignedDrones --> "1" Quantity
+
+       package "service" <<aggregate>>{
+         class ShowProposalService <<DomainService>> {
+         }
+       }
+        package "repository" <<aggregate>>{
+          interface ShowProposalRepository {
+          }
+        }
+    ShowProposalRepository ..> ShowProposal
+    ShowProposalService ..> ShowProposal
+
+
+}
+
+
+  package "Simulation " <<aggregate>> {
+    package "domain" <<aggregate>>{
+    class Simulation <<Entity>> <<Root>> {
+      - simulationId: Identity
+    }
+
+    class 3DCoordinates <<Value>>{
+    }
+
+    class VolumeSize <<Value>>{
+    }
+
+    Simulation --> "1" 3DCoordinates : has
+        Simulation --> "1" VolumeSize : has
+
+
+    enum SimulationStatus {
+      PENDING
+      RUNNING
+      COMPLETED
+      FAILED
+    }
+
+    class Collision <<Value>> {
+    }
+
+    class DateTime <<Value>>{
+    }
+
+    Collision --> "1" 3DCoordinates : has
+    Collision --> "1" DateTime : has
+
+    class SimulationReport <<Entity>> {
+        - reportId: Identity
+    }
+    class Details <<Value>>{
+    }
+    enum SimulationReportStatus {
+      COMPLETED
+      FAILED
+    }
+
+    }
+
+       package "service" <<aggregate>>{
+         class SimulationtService <<DomainService>> {
+         }
+       }
+        package "repository" <<aggregate>>{
+          interface SimulationRepository {
+          }
+        }
+    SimulationRepository ..> Simulation
+    SimulationtService ..> Simulation
+    SimulationReport --> "1" SimulationReportStatus
+    SimulationReport --> "1" Details : has
+    SimulationReport --> "0..*" Collision : can have
+    SimulationReport --> "1" 3DCoordinates : has
+
+    Simulation -- SimulationStatus
+    Simulation "1" --> "0..1" ShowProposal : simulates
+    Simulation "1" *-->  Collision : detected
+    Simulation "1" *-- "0..*" SimulationReport : generates
+    User "1" --> "0..*" Simulation : initiates
+  }
+
+package "Drone " <<aggregate>> {
+package "domain" <<aggregate>>{
+  class Drone <<Entity>> <<Root>> {
+    - droneId: Identity
+    - serialNumber: String
+  }
+
+  class DroneModel <<Entity>>  {
+    - modelId: Identity
+  }
+
+  class Name <<value>>{
+  }
+
+  DroneModel --> "1" Name : has
+
+  enum DroneStatus {
+    ACTIVE
+    DAMAGED
+    MAINTENANCE
+    REMOVED
+  }
+
+  Drone -- DroneStatus
+  Drone "0..*" --> "0..*" Collision : involved in
+
+  class MaintenanceRecord <<Entity>> {
+
+  }
+
+  class Date <<value>>{
+  }
+  class Description <<value>>{
+  }
+
+    MaintenanceRecord --> "1" Date : has
+    MaintenanceRecord --> "1" Description : has
+
+  class ProgrammingLanguage <<Entity>> {
+    - languageId: Identity
+  }
+
+  class LanguageName <<value>>{
+  }
+    class LanguageVersion <<value>>{
+    }
+
+    ProgrammingLanguage --> "1" LanguageName : has
+    ProgrammingLanguage --> "1" LanguageVersion : has
+
+
+  class Capability <<Value>> {
+  - CapabilityName: String
+  - CapabilityDescription: String
+  }
+}
+    package "service" <<aggregate>>{
+        class DroneServices <<DomainService>> {
+        }
+        class DroneModelServices <<DomainService>> {
+        }
+    }
+    package "repository" <<aggregate>>{
+        interface DroneRepository {
+        }
+        interface DroneModelRepository {
+        }
+    }
+    DroneRepository ..> Drone
+    DroneModelRepository ..> DroneModel
+    DroneServices ..> Drone
+    DroneModelServices ..> DroneModel
+  DroneModel "1" --> "1" Capability : has
+  DroneModel "0..*" --> "1" ProgrammingLanguage : supports
+  Drone "0..*" --> "1" DroneModel : has
+
+  Drone "1" *-- "0..*" MaintenanceRecord : has
+  User "1" --> "0..*" DroneModel : creates
+  User "1" --> "0..*" MaintenanceRecord : records
+
+  User "1" --> "0..*" Customer : manages
+  User "1" --> "0..*" Figure : manages
+  AssignedDrones "1" -> "1" DroneModel : for
+}
+
+package "persistence" <<aggregate>> {
+package "InMemoryRepository" <<aggregate>>{
+
+  class InMemoryCustomerRepository <<Repository>> {
+  }
+  class InMemoryShowRequestRepository <<Repository>> {
+  }
+  class InMemoryShowProposalRepository <<Repository>> {
+  }
+  class InMemorySimulationRepository <<Repository>> {
+  }
+  class InMemoryDroneRepository <<Repository>> {
+  }
+  class InMemoryDroneModelRepository <<Repository>> {
+  }
+  class InMemoryFigureRepository <<Repository>> {
+  }
+  class InMemoryFigureCategoryRepository <<Repository>> {
+  }
+}
+
+package "JPARepository" <<aggregate>>{
+
+  class jpaCustomerRepository <<Repository>> {
+  }
+  class jpaShowRequestRepository <<Repository>> {
+  }
+  class jpaShowProposalRepository <<Repository>> {
+  }
+  class jpaSimulationRepository <<Repository>> {
+  }
+  class jpaDroneRepository <<Repository>> {
+  }
+  class jpaDroneModelRepository <<Repository>> {
+  }
+  class jpaFigureRepository <<Repository>> {
+  }
+  class jpaFigureCategoryRepository <<Repository>> {
+  }
+
+}
+}
+
+InMemoryCustomerRepository ..> CustomerRepository
+InMemoryShowRequestRepository ..> ShowRequestRepository
+InMemoryShowProposalRepository ..> ShowProposalRepository
+InMemorySimulationRepository ..> SimulationRepository
+InMemoryDroneRepository ..> DroneRepository
+InMemoryDroneModelRepository ..> DroneModelRepository
+InMemoryFigureRepository ..> FigureRepository
+InMemoryFigureCategoryRepository ..> CategoryRepository
+
+jpaCustomerRepository ..> CustomerRepository
+jpaShowRequestRepository ..> ShowRequestRepository
+jpaShowProposalRepository ..> ShowProposalRepository
+jpaSimulationRepository ..> SimulationRepository
+jpaDroneRepository ..> DroneRepository
+jpaDroneModelRepository ..> DroneModelRepository
+jpaFigureRepository ..> FigureRepository
+jpaFigureCategoryRepository ..> CategoryRepository
+
+}
+@enduml

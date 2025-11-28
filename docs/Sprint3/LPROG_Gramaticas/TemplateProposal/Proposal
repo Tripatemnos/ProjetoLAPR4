@@ -1,0 +1,45 @@
+grammar Proposal;
+
+proposal         : header body attachment ;
+header           : SAUDACAO company address vat ref PROPOSTA ;
+body             : text ;
+attachment       : ANEXO LOCAL DATA HORA DURACAO droneList '...' figureList '...' ;
+
+droneList        : DRONE_HEADER droneEntry* ;
+droneEntry       : MODEL '-' INT UNIDADES ;
+
+figureList       : FIGURE_HEADER figureEntry* ;
+figureEntry      : INT '-' FIGURE_NAME ;
+
+
+SAUDACAO         : 'Exmos. Senhores,'| 'Dear,' | 'Dear Sirs,' ;
+company          : WORD ;
+address          : text ',' SP NUMBER{4} '-' NUMBER{3} ;
+vat              : 'PT' NUMBER{9} ;
+ref              : 'Referência' SP PROPOSAL_NUM  | DATE  ;
+PROPOSTA         : 'Proposta de Show'| 'Show Proposal' ;
+ANEXO            : 'Anexo – Detalhes do Show  PROPOSAL_NUM  ;
+LOCAL            : 'Local de realização – ' gps  ;
+DATA             : 'Data – ' DATE ;
+HORA             : 'Hora –' TIME  ;
+DURACAO          : 'Duração –' INT  'minutos' ;
+
+DRONE_HEADER     : '#Lista de drones utilizados' | '#List of drones used' ;
+FIGURE_HEADER    : '#Lista de figuras' | '#List of figures' ;
+
+MODEL            : [a-zA-Z][a-zA-Z0-9]* ;
+FIGURE_NAME      : [a-zA-Z][a-zA-Z]* ;
+
+PROPOSAL_NUM     : INT ;
+DATE             : ((0[1-9]) | (1|2)[0-9] | 3(0|1)) ('-' | '/') ((0[1-9]) | 1[0-2])  ('-' | '/') NUMBER{4} ;
+TIME            : ((0|1)[0-9])|(2[0-3] ':' [0-5][0-9] ;
+gps              : INT 'º' SP INT '´' SP INT '"' SP ('N'|'S') SP INT 'º' SP INT '´' SP INT '"' SP ('E'|'W') ;
+NUMBER           : [0-9] ;
+INT              : [0-9]+ ;
+UNIDADES         : 'unidades.' | 'units.' ;
+SP               : ' ' ;
+WORD : [a-zA-Z][a-zA-Z0-9]* ;
+text : WORD( WORD | ' ' | ' / ' | ',') * ;
+
+
+WS               : [ \t\r\n]+ -> skip ;

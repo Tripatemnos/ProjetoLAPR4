@@ -1,0 +1,16 @@
+@startuml
+hide methods
+hide stereotypes
+
+class AddFigureToProposalController
+class ShowProposalService
+class ShowProposal
+class Figure
+
+AddFigureToProposalController --> ShowProposalService
+ShowProposalService --> ShowProposal
+ShowProposalService --> Figure
+
+Figure : +Status
+ShowProposal : +List<Figure>
+@enduml

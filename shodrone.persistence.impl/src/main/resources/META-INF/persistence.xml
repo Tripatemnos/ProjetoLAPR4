@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="2.1" xmlns="http://xmlns.jcp.org/xml/ns/persistence">
+    <persistence-unit name="eapli.shodrone">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Framework -->
+        <class>eapli.framework.infrastructure.pubsub.impl.simplepersistent.model.EventRecord</class>
+        <class>eapli.framework.infrastructure.pubsub.impl.simplepersistent.model.EventConsumption</class>
+        <class>eapli.framework.infrastructure.authz.domain.model.SystemUser</class>
+        <class>eapli.framework.infrastructure.authz.domain.model.Role</class>
+        <class>eapli.framework.infrastructure.authz.domain.model.RoleSet</class>
+        <class>eapli.framework.infrastructure.authz.domain.model.RoleAssignment</class>
+        <class>eapli.shodrone.shodroneusermanagement.domain.SignupRequest</class>
+
+        <!-- Customer Aggregate -->
+        <class>eapli.shodrone.customer.domain.Entities.Customer</class>
+        <class>eapli.shodrone.customer.domain.Entities.CustomerRepresentative</class>
+
+        <class>eapli.shodrone.figures.domain.Category</class>
+
+        <!-- Figure Aggregate -->
+        <class>eapli.shodrone.figures.domain.Figure</class>
+
+        <!-- Maintenance Type Aggregate -->
+        <class>eapli.shodrone.maintenanceType.domain.MaintenanceType</class>
+
+        <!-- Maintenance Aggregate -->
+        <class>eapli.shodrone.maintenance.domain.MaintenanceRecord</class>
+
+        <!-- Drone Model Aggregate-->
+        <class>eapli.shodrone.droneModel.domain.DroneModel</class>
+
+        <!-- Drone Aggregate-->
+        <class>eapli.shodrone.drone.domain.Drone</class>
+
+        <!-- Show Proposal Aggregate -->
+        <class>eapli.shodrone.showProposal.domain.ShowProposal</class>
+
+        <!-- Show Request Aggregate -->
+        <class>eapli.shodrone.showRequest.domain.ShowRequest</class>
+
+        <!-- User Aggregate -->
+        <class>eapli.shodrone.user.domain.User</class>
+
+        <properties>
+            <!--  <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:file:C:/Users/vasco/h2data/lapr4;DB_CLOSE_DELAY=-1"/> -->
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:tcp://localhost/~/h2data/lapr;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1"/>
+            <property name="jakarta.persistence.jdbc.user" value="sa"/>
+            <property name="jakarta.persistence.jdbc.password" value=""/>
+            <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
+
+            <!-- Ligação “remota” via TCP ao servidor H2 em 10.9.23.36 -->
+            <!--
+            <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
+            <property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:h2:tcp://10.9.23.36:9092/shodrone.app;IFEXISTS=TRUE"/>
+            <property name="jakarta.persistence.jdbc.user"   value="sa"/>
+            <property name="jakarta.persistence.jdbc.password"   value=""/>
+            -->
+
+            <!-- Atualização automática do esquema -->
+            <property name="jakarta.persistence.schema-generation.database.action"
+                      value="create"/>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+
+            <!-- Hibernate C3PO Connection Pooling -->
+            <property name="hibernate.connection.provider_class" value="org.hibernate.c3p0.internal.C3P0ConnectionProvider"/>
+            <property name="hibernate.c3p0.min_size" value="5" />
+            <property name="hibernate.c3p0.max_size" value="20" />
+            <property name="hibernate.c3p0.timeout" value="300" />
+            <property name="hibernate.c3p0.max_statements" value="50" />
+            <property name="hibernate.c3p0.idle_test_period" value="120" />
+
+            <!--
+
+                   <property name="hibernate.hbm2ddl.auto" value="update"/>
+                   <property name="hibernate.dialect" value="org.hibernate.dialect.H2Dialect"/>
+                   <property name="hibernate.show_sql" value="true"/>
+                   <property name="hibernate.format_sql" value="true"/>
+            -->
+        </properties>
+    </persistence-unit>
+</persistence>

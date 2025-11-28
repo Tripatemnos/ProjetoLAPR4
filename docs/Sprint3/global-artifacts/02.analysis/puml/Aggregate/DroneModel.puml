@@ -1,0 +1,28 @@
+@startuml
+package "DroneModel" <<aggregate>> {
+  class DroneModel <<Entity>> <<Root>> {
+    - modelId: Identity
+  }
+
+  class Name <<value>>{}
+  class ProgrammingLanguage <<Entity>> {
+    - languageId: Identity
+  }
+
+  class LanguageName <<value>>{}
+  class LanguageVersion <<value>>{}
+
+  class WindToleranceRule <<value>> {
+    - minSpeed : float
+    - maxSpeed : float
+    - tolerance : float
+    - safeToFly : boolean
+  }
+
+  DroneModel --> "1" Name: has
+  DroneModel --> "0..*" WindToleranceRule: has
+  DroneModel --> "0..*" ProgrammingLanguage : supports
+  ProgrammingLanguage --> "1" LanguageName : has
+  ProgrammingLanguage --> "1" LanguageVersion : has
+}
+@enduml

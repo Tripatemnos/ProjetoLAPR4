@@ -1,0 +1,11 @@
+@startuml
+left to right direction
+
+actor "Drone Tech" as DT
+
+package "Maintenance Type Management" {
+  usecase "List Maintenance Types" as UC_List
+}
+
+DT --> UC_List
+@enduml

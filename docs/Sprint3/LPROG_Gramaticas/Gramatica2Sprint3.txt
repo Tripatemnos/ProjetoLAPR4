@@ -1,0 +1,48 @@
+program : version_stmt type_section { <statement> }
+
+<version_stmt> ::= DroneOne programming language version <float_val>
+
+<type_section> ::= Types { <type_description> }
+<type_description>  ::= <type_spec> - <description>
+<description>  ::= (a-zA-Z) { ' ' | ',' | '/' | (a-zA-Z0-9)}
+
+<statement> ::= <declaration_stmt> | <command_stmt>
+
+<declaration_stmt> ::= <type_spec> <id> = <expression> ;
+
+<type_spec> ::= Position
+                      | Vector
+                      | LinearVelocity
+                      | AngularVelocity
+                      | Distance
+                      | Time
+
+<command_stmt> ::= <id> ( [ <arguments> ] ) ;
+
+<arguments> ::= <expression> { , <expression> }
+
+<expression> ::= <literal_value>
+                      | <id>
+                      | <coordinate_literal>
+                      | <array_of_positions>
+                      | <expression> <op> <expression>
+                      | ( <expression> )
+
+<array_of_positions>::= ( <coordinate_literal> { , <coordinate_literal> } )
+
+<coordinate_literal>::= ( <term> , <term> , <term> )
+
+<term> ::= <literal_value> | <id>
+
+<literal_value> ::= <float_val> [ <unit> ]
+                      | <int_val> [ <unit> ]
+                      | PI
+
+<unit> ::= m | ms | rad/s | m/s
+
+<float_val> ::= <int_val> . <int_val> | . <int_val>
+<int_val> ::= [0-9]+
+
+<op> ::= + | - | * | /
+
+<id> ::= (a-zA-Z){a-zA-Z0-9}

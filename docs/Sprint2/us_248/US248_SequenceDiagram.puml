@@ -1,0 +1,50 @@
+```plantuml
+@startuml
+actor "Show Designer" as SD
+entity "UI (Console/Web)" as UI
+control "FigureCategoryController" as CTRL
+participant "FigureCategory" as FC
+participant "FigureCategoryService" as SVC
+entity "FigureCategoryRepository" as Repo
+database "Database" as DB
+
+activate UI
+SD -> UI : requests to change status of a category
+UI --> SD : request category name and action (activate/inactivate)
+SD -> UI : name, action
+
+UI -> CTRL : changeStatus(name, action)
+activate CTRL
+CTRL -> SVC : changeStatus(name, action)
+activate SVC
+
+SVC -> Repo : findByNameIgnoreCase(name)
+activate Repo
+Repo -> DB : SELECT * FROM FigureCategory WHERE lower(name) = lower(?)
+DB --> Repo : category found
+deactivate DB
+Repo --> SVC : category
+deactivate Repo
+
+alt category found
+    SVC -> FC : update status (ACTIVE/INACTIVE)
+    activate FC
+    deactivate FC
+
+    SVC -> Repo : save(updatedCategory)
+    activate Repo
+    Repo -> DB : UPDATE FigureCategory SET status = ?
+    DB --> Repo : updated
+    deactivate Repo
+
+    SVC --> CTRL : success
+else category not found
+    SVC --> CTRL : error "Category not found"
+end
+deactivate SVC
+
+CTRL --> UI : result (success or error)
+deactivate CTRL
+UI --> SD : confirmation or error message
+deactivate UI
+@enduml

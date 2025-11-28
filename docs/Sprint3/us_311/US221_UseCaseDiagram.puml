@@ -1,0 +1,12 @@
+
+@startuml
+left to right direction
+actor "CRM Collaborator" as Manager
+
+rectangle "Figure Catalogue System" {
+    usecase "Add a customer representative" as UC221
+}
+
+Manager --> UC221
+
+@enduml

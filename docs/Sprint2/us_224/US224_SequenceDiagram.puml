@@ -1,0 +1,71 @@
+@startuml
+actor "CRM Collaborator" as CRM
+entity "UI (Console/Web)" as UI
+participant "DisableRepController" as Controller
+participant "CustomerRepresentative" as CR
+entity "CustomerRepository" as CRRepo
+entity "UsersRepository" as URepo
+database "Database" as DB
+
+activate UI
+CRM -> UI : requests to disable a Representative
+UI --> CRM : request data (repId)
+CRM -> UI : data (repId)
+
+UI -> Controller : disableRepresentative(repId)
+deactivate UI
+
+activate Controller
+Controller -> CRRepo : findById(repId)
+
+note right of Controller
+  Verificar estado ACTIVE
+end note
+
+activate CRRepo
+CRRepo -> DB : SELECT * FROM CustomerRepresentative WHERE id = ?
+activate DB
+DB --> CRRepo : representative record
+deactivate DB
+CRRepo --> Controller
+deactivate CRRepo
+
+activate Controller
+Controller -> CR : disable()
+deactivate Controller
+
+activate CR
+CR --> Controller : CR status=INACTIVE
+deactivate CR
+
+group Persistência (Repos + DB)
+    Controller -> CRRepo : save(CR)
+    activate CRRepo
+    CRRepo -> DB : UPDATE CustomerRepresentative SET status='INACTIVE' WHERE id=?
+    activate DB
+    DB --> CRRepo
+    deactivate DB
+    deactivate CRRepo
+
+    Controller -> URepo : findByEmail(repEmail)
+    activate URepo
+    URepo -> DB : SELECT * FROM User WHERE email = repEmail
+    activate DB
+    DB --> URepo : user entity
+    deactivate DB
+    URepo --> Controller : user entity
+
+    Controller -> URepo : disableUser(userId)
+    activate URepo
+    URepo -> DB : UPDATE User SET active=false WHERE id=?
+    activate DB
+    DB --> URepo
+    deactivate DB
+    deactivate URepo
+end
+
+Controller --> UI : success
+activate UI
+UI --> CRM : display confirmation
+deactivate UI
+@enduml

@@ -1,0 +1,22 @@
+
+@startuml
+actor "CRM Manager" as Manager
+participant "UI (Console/Web)" as UI
+participant "DecommissionFigureService" as Service
+participant "FigureRepository" as Repo
+database "Database" as DB
+
+Manager -> UI : Requests to deactivate a figure (code)
+UI -> Service : deactivateFigure(code)
+Service -> Repo : findByCode(code)
+Repo -> DB : SELECT * FROM Figure WHERE code = ?
+DB --> Repo : Figure object
+Repo --> Service : Figure instance
+Service -> Repo : save(figure with status = INACTIVE)
+Repo -> DB : UPDATE Figure SET status = INACTIVE
+DB --> Repo : Confirmation
+Repo --> Service : Saved
+Service --> UI : Success
+UI --> Manager : Figure deactivated successfully
+
+@enduml

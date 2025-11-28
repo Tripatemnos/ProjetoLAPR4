@@ -1,0 +1,12 @@
+
+@startuml
+left to right direction
+actor "Show Designer" as Designer
+
+rectangle "Figure Catalogue System" {
+    usecase "Add Figure to Catalogue" as UC233
+}
+
+Designer --> UC233
+
+@enduml

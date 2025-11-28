@@ -1,0 +1,36 @@
+@startuml
+class ValidateSyntaxController {
+  +List<Drone> allDronesByStatus()
+  +Optional<Drone> findDroneByIndex(List<Drone>, int)
+  +void updateSyntaxStatus(Drone, SyntaxStatus)
+}
+
+class ValidateSyntaxUI
+
+class Drone {
+  +UUID droneId
+  +SerialNumber serialNumber
+  +Syntax syntax
+  +DroneStatus status
+}
+
+class Syntax {
+  +String value
+  +SyntaxStatus status
+}
+
+enum SyntaxStatus {
+  ACCEPTED
+  REJECTED
+}
+
+class DroneRepository {
+  +Iterable<Drone> findByStatus()
+  +Drone save(Drone)
+}
+
+ValidateSyntaxUI --> ValidateSyntaxController
+ValidateSyntaxController --> DroneRepository
+Drone o-- Syntax
+Syntax --> SyntaxStatus
+@enduml

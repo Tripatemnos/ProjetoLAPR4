@@ -1,0 +1,41 @@
+@startuml
+actor "Drone Tech" as Tech
+entity "UI" as UI
+participant "DslPluginController" as Controller
+participant "DslPluginService" as PService
+participant "PluginLoader" as Loader
+entity "FigureRepository" as Repo
+database "Database" as DB
+
+activate UI
+Tech -> UI : open plugin deploy form
+UI --> Tech : form(fields: pluginId, className)
+Tech -> UI : submit deploy request
+UI -> Controller : deployPlugin(pluginId, className)
+deactivate UI
+
+activate Controller
+Controller -> PService : deploy(pluginId, className)
+activate PService
+
+PService -> Loader : loadPlugin(className)
+activate Loader
+Loader --> PService : DslPlugin instance
+deactivate Loader
+
+PService -> Repo : save(new PluginDefinition(..., active=true))
+activate Repo
+Repo -> DB : INSERT INTO dsl_plugin (...)
+activate DB
+DB --> Repo
+deactivate DB
+Repo --> PService
+deactivate Repo
+
+PService --> Controller : success
+deactivate PService
+Controller --> UI : display "Plugin deployed com sucesso"
+activate UI
+UI --> Tech : confirmation
+deactivate UI
+@enduml

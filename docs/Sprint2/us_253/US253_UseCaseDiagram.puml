@@ -1,0 +1,11 @@
+@startuml
+left to right direction
+
+actor "Drone Tech" as DT
+
+package "Drone Model Configuration" {
+  usecase "Configure Drone Language" as UC_253
+}
+
+DT --> UC_253
+@enduml

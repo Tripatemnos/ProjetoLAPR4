@@ -1,0 +1,48 @@
+@startuml
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+class MaintenanceType <<Entity>> {
+    - maintenanceTypeId: Identity
+    - name: String
+    - description: String
+}
+
+class DroneModel <<Entity>> {
+    - modelId: Identity
+    - name: String
+}
+
+class DroneTech <<Entity>> {
+    - droneTechId: Identity
+    - name: String
+}
+
+class AddMaintenanceTypeService <<service>> {
+    + addMaintenanceType(name: String, description: String): MaintenanceType
+}
+
+class AddMaintenanceTypeController <<controller>> {
+    + addMaintenanceType(name: String, description: String): MaintenanceType
+}
+
+class AddMaintenanceTypeUI <<UI>> {
+    + showForm(): void
+    + showResult(result: String): void
+}
+
+DroneTech --> AddMaintenanceTypeUI : adds
+AddMaintenanceTypeUI --> AddMaintenanceTypeController : asks
+AddMaintenanceTypeController --> AddMaintenanceTypeService : executes
+AddMaintenanceTypeService --> MaintenanceType : creates
+MaintenanceType "1" -- "0..*" DroneModel : has
+
+@enduml

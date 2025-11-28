@@ -1,0 +1,91 @@
+@startuml
+' Estilo
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam package {
+  BackgroundColor #D3D3D3
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+package "Show" <<aggregate>> {
+  class Show <<Entity>> <<Root>> {
+    - showId: Identity
+  }
+
+  class ShowRequest <<Entity>> {
+    - requestId: Identity
+  }
+
+  class Location <<value>> {
+    - coordinates: double
+  }
+
+  class DateTime <<value>>{}
+  class Duration <<value>>{}
+  class NumberOfDrones <<value>>{}
+  class Description <<value>>{}
+
+  enum RequestStatus {
+    CREATED
+    IN_ANALYSIS
+    ACCEPTED
+    REJECTED
+    <CANCELLED>
+  }
+
+  Show "1" --> "1..*" ShowRequest
+  ShowRequest --> RequestStatus
+  Show --> "1" Location
+  Show --> "1" DateTime
+  Show --> "1" Duration
+  Show --> "1" NumberOfDrones
+  Show --> "1" Description
+
+  class ShowProposal <<Entity>> {
+    - proposalId: Identity
+  }
+
+  class PreviewVideo <<value>>{}
+  class CustomerFeedback <<value>>{}
+  class AcceptanceEmail <<value>>{}
+
+  enum ProposalStatus {
+    DRAFT
+    SENT
+    ACCEPTED
+    REJECTED
+  }
+
+  ShowRequest --> "0..*" ShowProposal
+  ShowProposal --> "1" PreviewVideo
+  ShowProposal --> "1" CustomerFeedback
+  ShowProposal --> "1" AcceptanceEmail
+  ShowProposal --> ProposalStatus
+
+  class ProposalFigure <<Entity>> {
+    - figureId: Identity
+  }
+
+  class Position <<value>>{}
+  class AssignedDrones <<value>>{}
+  class Quantity <<value>>{}
+
+  ProposalFigure --> "1" Figure : references >
+  ProposalFigure --> "1" Position : has >
+  ProposalFigure *-- "1..*" AssignedDrones : has >
+
+  AssignedDrones --> "1" Quantity
+
+  Show -- "1" Customer : requested by >
+  ShowProposal *-- "1..*" ProposalFigure : contains
+}
+@enduml

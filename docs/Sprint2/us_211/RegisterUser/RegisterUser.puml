@@ -1,0 +1,65 @@
+@startuml
+'http://plantuml.com/skinparam.html
+skinparam monochrome true
+skinparam packageStyle rect
+skinparam defaultFontName FG Virgil
+skinparam shadowing false
+
+actor Admin as Actor
+participant AddUserUI as UI <<presentation>>
+participant AddUserController as Controller <<application>>
+participant UserBuilder as Builder <<builder>>
+participant "user:User" as Domain <<domain>>
+participant PersistenceContext as Persistence <<persistence>>
+participant RepositoryRepository as Repository <<repository>>
+database UserRepository as UserRepository <<UserRepository>>
+
+Actor --> UI: Register User
+activate UI
+    UI --> Actor: Ask user information
+    Actor --> UI: Username, Password,\nFirst Name,\nLast Name, E-Mail,\nRoles
+
+    loop option != 0
+        UI --> Actor: Show List\nof Role Types
+        Actor --> UI: Role Type
+    end
+
+    UI -> Controller: addUser(username, \npassword, firstName,\nlastName, email,\nroles)
+    activate Controller
+        note right of Builder: UserBuilder é usado para criar uma entidade do tipo User num estado válido
+        Controller -> Builder: create
+
+        Controller -> Builder: setUsername(username)
+        Controller -> Builder: setPassword(password)
+        Controller -> Builder: setFirstName(firstName)
+        Controller -> Builder: setLastName(lastName)
+        Controller -> Builder: setEmail(email)
+        Controller -> Builder: setRoles(roles)
+
+        Controller -> Builder: createUser()
+        activate Builder
+            Builder -> Domain: create (username,\npassword, firstName,\nlastName, email, roles)
+            Domain -> Builder: user
+            Builder -> Controller: user
+        deactivate Builder
+
+        Controller -> Persistence: repositories()
+        activate Persistence
+            note right of Persistence: Pode criar repositório em memória ou JPA
+            Persistence -> Repository: create
+            Persistence -> Controller: repositories
+        deactivate Persistence
+
+        Controller -> Repository: users()
+        activate Repository
+            Repository -> UserRepository: create
+            Repository -> Controller: usersRepository
+        deactivate Repository
+
+        Controller -> Repository: save(user)
+        Controller -> UI: user
+    deactivate Controller
+
+    UI --> Actor: displayUserInfo
+deactivate UI
+@enduml

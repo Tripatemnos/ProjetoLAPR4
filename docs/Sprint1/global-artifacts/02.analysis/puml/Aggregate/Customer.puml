@@ -1,0 +1,54 @@
+@startuml
+' Estilo
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam package {
+  BackgroundColor #D3D3D3
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+package "Customer" <<aggregate>> {
+
+  class Customer <<Entity>> <<Root>> {
+    - customerId: Identity
+  }
+
+  class VatNumber <<value>>{}
+  class Address <<value>>{}
+  class CustomerRepresentative <<Entity>> {
+    - representativeId: Identity
+    - email: String
+    - name: String
+  }
+  class Position <<value>>{}
+
+  enum RepresentativeStatus {
+    ACTIVE
+    INACTIVE
+  }
+
+  enum CustomerStatus {
+    DELETED
+    INFRINGEMENT
+    CREATED
+    REGULAR
+    VIP
+  }
+
+  Customer --> "1" VatNumber : has
+  Customer --> "1" CustomerStatus
+  Customer --> "1" Address : has
+  Customer --> "0..*" CustomerRepresentative : represented by
+  CustomerRepresentative --> Position : has
+  CustomerRepresentative --> RepresentativeStatus
+}
+@enduml

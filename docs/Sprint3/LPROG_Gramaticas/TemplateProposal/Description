@@ -1,0 +1,16 @@
+grammar Description;
+
+description       : (WORD | SIMBOLO | NUMBER){2,2000} ;
+
+NUMBER          : [0-9]* ;
+WORD             : [a-zA-Z][a-zA-Z]* ;
+SIMBOLO          :  '-' |
+                    ':' |
+                    '.' |
+                    '|' |
+                    ',' |
+                    '!' |
+                    '?' |
+                    '/' |
+                    ' ' ;
+WS               : [ \t\r\n]+ -> skip ;

@@ -1,0 +1,64 @@
+@startuml
+' Estilo
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam package {
+  BackgroundColor #D3D3D3
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+package "Simulation" <<aggregate>> {
+  class Simulation <<Entity>> <<Root>> {
+    - simulationId: Identity
+  }
+
+  class 3DCoordinates <<value>>{}
+  class VolumeSize <<value>>{}
+
+  Simulation --> "1" 3DCoordinates : has
+  Simulation --> "1" VolumeSize : has
+
+  enum SimulationStatus {
+    PENDING
+    RUNNING
+    COMPLETED
+    FAILED
+  }
+
+  class Collision <<value>>{}
+  class DateTime <<value>>{}
+
+  Collision --> "1" 3DCoordinates : has
+  Collision --> "1" DateTime : has
+
+  class SimulationReport <<Entity>> {
+    - reportId: Identity
+  }
+
+  class Details <<value>>{}
+
+  enum SimulationReportStatus {
+    COMPLETED
+    FAILED
+  }
+
+  SimulationReport --> "1" SimulationReportStatus
+  SimulationReport --> "1" Details : has
+  SimulationReport --> "0..*" Collision : can have
+  SimulationReport --> "1" 3DCoordinates : has
+
+  Simulation --> SimulationStatus
+  Simulation --> "0..1" ShowProposal : simulates
+  Simulation *--> Collision : detected
+  Simulation *-- "0..*" SimulationReport : generates
+}
+@enduml

@@ -1,0 +1,43 @@
+@startuml
+skinparam handwritten true
+skinparam monochrome true
+skinparam packageStyle rect
+skinparam defaultFontName FG Virgil
+skinparam shadowing false
+
+actor User as Actor
+participant LoginUI as UI <<presentation>>
+participant LoginController as Controller <<application>>
+participant AuthenticationService as AuthService <<application>>
+participant UserRepository as Repository <<repository>>
+participant "user:User" as Domain <<domain>>
+participant AuthToken as Token <<domain>>
+
+' User initiates login
+Actor --> UI: Enter credentials (username, password)
+activate UI
+
+UI -> Controller: login(username, password)
+activate Controller
+
+Controller -> AuthService: authenticate(username, password)
+activate AuthService
+
+AuthService -> Repository: findByUsername(username)
+activate Repository
+Repository --> AuthService: User
+deactivate Repository
+
+AuthService -> Domain: validatePassword(password)
+Domain --> AuthService: isValid
+AuthService -> Token: generateToken(user)
+AuthService --> Controller: AuthToken
+deactivate AuthService
+
+Controller --> UI: AuthToken
+deactivate Controller
+
+UI --> Actor: Login successful
+deactivate UI
+
+@enduml

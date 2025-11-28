@@ -1,0 +1,20 @@
+
+@startuml
+actor "Show Designer" as Designer
+participant "UI (Console/Web)" as UI
+participant "RegisterFigureService" as Service
+participant "FigureRepository" as Repo
+database "Database" as DB
+
+Designer -> UI : Send new figure data
+UI -> Service : register(dto)
+Service -> Repo : existsByCode(dto.code)
+Repo --> Service : false
+Service -> Repo : save(figure)
+Repo -> DB : INSERT figure
+DB --> Repo : Confirmation
+Repo --> Service : Engraved figure
+Service --> UI : Success
+UI --> Designer : Figure added successfully
+
+@enduml

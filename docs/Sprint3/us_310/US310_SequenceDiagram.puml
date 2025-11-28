@@ -1,0 +1,58 @@
+@startuml
+actor "CRM Collaborator" as CRM
+entity "UI (Console/Web)" as UI
+participant "ShowProposalController" as Controller
+participant "ShowProposal" as C
+entity "ShowRequestRepository" as Repo
+entity "ShowProposalRepository" as URepo
+database "Database" as DB
+
+activate UI
+CRM -> UI : requests to register a new Show Proposal
+UI --> CRM : request data
+CRM -> UI : data ()
+
+UI -> Controller : registerShowProposal()
+deactivate UI
+
+activate Controller
+Controller -> Repo : findById(ShowRequest)
+
+
+activate Repo
+Repo -> DB : SELECT * FROM ShowRequest WHERE ShowRequestID = ?
+activate DB
+DB --> Repo : ShowRequest
+deactivate DB
+Repo --> C : ShowRequest
+deactivate Repo
+
+activate C
+group Persistência (Repos + DB)
+C -> URepo : save(new ShowProposal)
+deactivate C
+
+activate URepo
+URepo -> DB : INSERT INTO Proposal ...
+
+activate DB
+
+
+DB --> URepo : confirmation
+deactivate DB
+
+end group
+
+URepo --> C : confirmation success
+deactivate URepo
+activate C
+C --> Controller : confirmation success
+deactivate C
+
+Controller --> UI : success
+deactivate
+
+activate UI
+UI --> CRM : success
+deactivate UI
+@enduml

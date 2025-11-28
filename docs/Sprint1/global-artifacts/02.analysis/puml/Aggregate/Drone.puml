@@ -1,0 +1,69 @@
+@startuml
+' Estilo
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam package {
+  BackgroundColor #D3D3D3
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+package "Drone" <<aggregate>> {
+  class Drone <<Entity>> <<Root>> {
+    - droneId: Identity
+    - serialNumber: String
+  }
+
+  class DroneModel <<Entity>> {
+    - modelId: Identity
+  }
+
+  class Name <<value>>{}
+  DroneModel --> "1" Name : has
+
+  enum DroneStatus {
+    ACTIVE
+    DAMAGED
+    MAINTENANCE
+    REMOVED
+  }
+
+  Drone --> DroneStatus
+  Drone --> "0..*" Collision : involved in
+
+  class MaintenanceRecord <<Entity>> {}
+  class Date <<value>>{}
+  class Description <<value>>{}
+
+  MaintenanceRecord --> "1" Date : has
+  MaintenanceRecord --> "1" Description : has
+
+  class ProgrammingLanguage <<Entity>> {
+    - languageId: Identity
+  }
+
+  class LanguageName <<value>>{}
+  class LanguageVersion <<value>>{}
+
+  ProgrammingLanguage --> "1" LanguageName : has
+  ProgrammingLanguage --> "1" LanguageVersion : has
+
+  class Capability <<value>> {
+    - CapabilityName: String
+    - CapabilityDescription: String
+  }
+
+  DroneModel --> "1" Capability : has
+  DroneModel --> "1" ProgrammingLanguage : supports
+  Drone --> "1" DroneModel : has
+  Drone *-- "0..*" MaintenanceRecord : has
+}
+@enduml

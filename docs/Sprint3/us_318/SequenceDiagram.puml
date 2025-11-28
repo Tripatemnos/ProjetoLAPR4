@@ -1,0 +1,15 @@
+@startuml
+actor CRMManager
+participant "RegisterShowProposalTemplateUI"
+participant "RegisterShowProposalTemplateController"
+participant "DslPluginRegistry"
+participant "ProposalTemplateRepository"
+
+CRMManager -> RegisterShowProposalTemplateUI : introduz dados do template
+RegisterShowProposalTemplateUI -> RegisterShowProposalTemplateController : submete template
+RegisterShowProposalTemplateController -> DslPluginRegistry : validar plugin (pluginId)
+DslPluginRegistry --> RegisterShowProposalTemplateController : plugin válido?
+RegisterShowProposalTemplateController -> ProposalTemplateRepository : guardar template
+ProposalTemplateRepository --> RegisterShowProposalTemplateController : persistido
+RegisterShowProposalTemplateController --> RegisterShowProposalTemplateUI : sucesso
+@enduml

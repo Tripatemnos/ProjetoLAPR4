@@ -1,0 +1,38 @@
+@startuml
+' Estilo
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam package {
+  BackgroundColor #D3D3D3
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+package "System" <<aggregate>> {
+  enum UserRole {
+    ADMIN
+    MANAGER_CRM
+    COLLABORATOR_CRM
+    SHOW_DESIGNER
+    DRONE_TECH
+  }
+
+  class ShodroneEmail <<value>> {
+    - localPart : String
+  }
+
+  class User <<Entity>> <<Root>> {
+  }
+
+  ShodroneEmail <-- "1" User
+  UserRole      <-- "1" User
+}
+@enduml

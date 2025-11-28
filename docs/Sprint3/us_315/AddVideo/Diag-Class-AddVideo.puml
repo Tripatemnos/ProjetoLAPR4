@@ -1,0 +1,45 @@
+@startuml
+' UI layer
+class AddVideoToProposalUI {
+  +doShow(): boolean
+}
+
+' Application layer
+class AddVideoToProposalController {
+  +listProposalsWithoutVideo(): List<ShowProposal>
+  +addVideoToProposal(proposal: ShowProposal, videoPath: String): void
+}
+
+' Domain layer
+class ShowProposal {
+  +UUID showProposalId
+  +Name name
+  +PreviewVideo previewVideo
+  +ProposalStatus proposalStatus
+  +setPreviewVideo(video: PreviewVideo): void
+}
+
+class PreviewVideo {
+  +String videoUrl
+}
+
+' Repository
+interface ShowProposalRepository {
+  +findAcceptedProposalsWithoutVideo(): Iterable<ShowProposal>
+  +ofIdentity(UUID): Optional<ShowProposal>
+  +save(ShowProposal): ShowProposal
+}
+
+' (Opcional) Serviço de armazenamento de ficheiros
+class FileStorageService {
+  +store(file: File): String
+}
+
+' Relações
+AddVideoToProposalUI --> AddVideoToProposalController
+AddVideoToProposalController --> ShowProposalRepository
+AddVideoToProposalController --> ShowProposal
+ShowProposal --> PreviewVideo
+AddVideoToProposalController ..> FileStorageService : <<uses>> (opcional)
+
+@enduml

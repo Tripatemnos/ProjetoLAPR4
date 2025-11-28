@@ -1,0 +1,26 @@
+@startuml
+class Figure {
+  - id : Long
+  - description : Description
+  - dslVersion : DSLVersion
+  - dslCode : DSLCode
+  - decommissioned : Decommissioned
+  - category : Category
+  - keyWords : KeyWords
+  - version : Long
+}
+
+class Category
+class DSLCode
+class DSLVersion
+class Description
+class KeyWords
+class Decommissioned
+
+Figure --> Category
+Figure --> DSLCode
+Figure --> DSLVersion
+Figure --> Description
+Figure --> KeyWords
+Figure --> Decommissioned
+@enduml

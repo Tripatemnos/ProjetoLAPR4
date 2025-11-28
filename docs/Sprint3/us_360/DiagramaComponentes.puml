@@ -1,0 +1,79 @@
+@startuml
+left to right direction
+
+' Estilos DDD
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam package {
+  BackgroundColor #D3D3D3
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+' Componentes principais
+class "Main (Simulação)" <<Controller>> {
+  + main()
+  + cria_processos()
+  + cria_threads()
+}
+
+class "Drone (Processo Filho)" <<Component>> {
+  + drone_process()
+  + escreve_memória()
+}
+
+class "Thread de Colisão" <<Thread>> {
+  + verifica_colisões()
+}
+
+class "Thread de Relatório" <<Thread>> {
+  + gera_relatorio()
+}
+
+class "Memória Partilhada" <<SharedMemory>> {
+  + matriz_posições
+  + passo_atual
+  + contador
+}
+
+class "Semáforos" <<Sync>> {
+  + /sem_pai
+  + /sem_drone
+  + /sem_conte
+}
+
+class "Ficheiro de Movimentos" <<File>> {
+  + movimentos.txt
+}
+
+class "Ficheiro de Configuração" <<File>> {
+  + config.txt
+}
+
+class "simulation_report.txt" <<File>> {
+  + relatório final
+}
+
+' Ligações
+"Main (Simulação)" --> "Drone (Processo Filho)" : fork()
+"Main (Simulação)" --> "Thread de Colisão" : cria thread
+"Main (Simulação)" --> "Thread de Relatório" : cria thread
+"Main (Simulação)" --> "Memória Partilhada" : lê/escreve
+"Main (Simulação)" --> "Semáforos" : coordena
+"Drone (Processo Filho)" --> "Memória Partilhada" : escreve posição
+"Drone (Processo Filho)" --> "Semáforos" : sincroniza
+"Drone (Processo Filho)" --> "Ficheiro de Movimentos" : lê
+"Thread de Colisão" --> "Memória Partilhada" : verifica posições
+"Thread de Colisão" --> "Thread de Relatório" : notifica colisões
+"Thread de Relatório" --> "simulation_report.txt" : escreve relatório
+"Main (Simulação)" --> "Ficheiro de Configuração" : lê
+
+@enduml

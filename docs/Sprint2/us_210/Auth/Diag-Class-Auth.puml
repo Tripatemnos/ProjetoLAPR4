@@ -1,0 +1,66 @@
+@startuml
+skinparam handwritten true
+skinparam monochrome true
+skinparam packageStyle rect
+skinparam defaultFontName FG Virgil
+skinparam shadowing false
+
+class User {
+  - userId: UUID
+  - username: String
+  - passwordHash: String
+  - email: EmailAddress
+  - roles: Set<Role>
+  - status: UserStatus
+
+  + isActive(): boolean
+  + hasRole(role: Role): boolean
+}
+
+class AuthenticationService {
+  + authenticate(username: String, password: String): AuthToken
+}
+
+'class AuthorizationService {
+'  + isAuthorized(user: User, action: String): boolean
+'}
+
+class AuthToken {
+  - token: String
+  - expiration: DateTime
+  + isValid(): boolean
+}
+
+class Role {
+  - name: String
+}
+
+class EmailAddress {
+  - value: String
+  + isValid(): boolean
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+class LoginController {
+  + login(username: String, password: String): AuthToken
+  + logout(token: AuthToken): void
+}
+
+'class AuthMiddleware {
+'  + check(token: String, requiredRole: Role): boolean
+'}
+
+LoginController --> AuthenticationService
+AuthenticationService --> User
+AuthenticationService --> AuthToken
+'AuthMiddleware --> AuthorizationService
+'AuthorizationService --> User
+User --> Role
+User --> UserStatus
+User --> EmailAddress
+
+@enduml

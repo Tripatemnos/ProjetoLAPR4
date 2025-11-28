@@ -1,0 +1,31 @@
+<program> ::= DSL version <version> ; { <instruction> }
+<version> ::= <number> . <number> . <number>
+<number> ::= {0-9}(.)?{1-9}
+
+<instruction> ::= <decl_drone_type>|<decl_variavel>|<decl_figure>|<action>|<group>|<pause>
+
+<decl_drone_type> ::= DroneType <id> ;
+<id> ::= (a-zA-Z){a-zA-Z0-9}
+
+<decl_variavel> ::= <Position> | <Velocity> | <Distance>A
+<Position> ::= Position <id> = <tuplo> ;
+<Velocity> ::= Velocity <id> = ( <number> ) ;
+<Distace> ::= Distance <id> = <number> ;
+<tuplo> ::= ( <number> , <number> , <number> )
+
+<decl_figure> ::= <figure> <id> = ( <parameters> ) ;
+<figure> ::= Line | Rectangle
+<parameters> ( <id> {, <id> } )
+
+<action> ::= <actionM> | <actionL>
+<actionM> ::= <id>. (<mov>|<rot>) ;
+<mov> ::= moven = (<tuplo>, <number>, <id>)
+<rot> ::= rotate = (<id> ,<id> ,<number> ,<id>)
+
+<actionL> ::= <id>.<light>(<color>) ;
+<light> ::= lightsOn | lightsOff
+<color> ::= RED | GREEN | YELLOW
+
+<group> ::= group { <action> } endgroup
+
+<pause> ::= pause ( <number> ) ;

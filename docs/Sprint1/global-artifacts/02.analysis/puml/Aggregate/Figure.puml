@@ -1,0 +1,44 @@
+@startuml
+' Estilo
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam package {
+  BackgroundColor #D3D3D3
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+package "Figure" <<aggregate>> {
+  class Figure <<Entity>> <<Root>> {
+    - figureId: Identity
+  }
+
+  class Description <<value>>{}
+  class Version <<value>>{}
+  class Category <<value>>{}
+  class Keywords <<value>>{}
+  class DSLCode <<value>>{}
+  class DSLVersion <<value>>{}
+
+  enum Public {
+    ENABLE
+    DISABLE
+  }
+
+  Figure --> "1" Description : has
+  Figure --> "1" Version : has
+  Figure --> "1" Category : has
+  Figure --> "1" Keywords : has
+  Figure --> "1" DSLCode : has
+  Figure --> "1" DSLVersion : has
+  Figure --> Public
+}
+@enduml

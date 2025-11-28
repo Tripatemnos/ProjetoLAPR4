@@ -1,0 +1,329 @@
+@startuml
+left to right direction
+
+' Estilos DDD
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam package {
+  BackgroundColor #D3D3D3
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+package "Shodrone User " <<aggregate>> {
+  enum UserRole {
+    ADMIN
+    MANAGER_CRM
+    COLLABORATOR_CRM
+    SHOW_DESIGNER
+    DRONE_TECH
+    CUSTOMER
+  }
+  class ShodroneEmail <<value>> {
+    - localPart : String
+  }
+  class ShodroneUser <<Entity>> <<Root>> {
+  }
+  ShodroneUser --> "1" ShodroneEmail : has
+  ShodroneUser --> "0..*" UserRole : has
+}
+
+package "Customer " <<aggregate>> {
+  class Customer <<Entity>> <<Root>> {
+    - customerId: Identity
+  }
+  class VatNumber <<value>>{}
+  class Address <<value>>{}
+  class CustomerRepresentative <<Entity>> {
+    - representativeId: Identity
+    - email: String
+    - name: String
+  }
+  class Position <<value>>{}
+  enum RepresentativeStatus {
+    ACTIVE
+    INACTIVE
+  }
+  enum CustomerStatus {
+    DELETED
+    INFRINGEMENT
+    CREATED
+  }
+  enum CustomerPriority {
+    REGULAR
+    VIP
+  }
+  Customer --> "1" VatNumber : has
+  Customer --> "1" CustomerStatus
+  Customer --> "1" CustomerPriority
+  Customer --> "1" Address : has
+  Customer --> "0..*" CustomerRepresentative : represented by
+  CustomerRepresentative --> Position : has
+  CustomerRepresentative --> RepresentativeStatus
+}
+
+
+package "Category " <<aggregate>> {
+  class Category <<Entity>> <<Root>>{
+    - categoryId: name
+  }
+  class Name <<value>>{
+    - categoryName: String
+  }
+  enum CategoryStatus {
+    ACTIVE
+    INACTIVE
+  }
+  Category --> "1" Name: has
+  Category --> "1" CategoryStatus: has
+}
+
+package "Figure " <<aggregate>> {
+  class Figure <<Entity>> <<Root>> {
+    - figureId: Identity
+  }
+  class Name <<value>>{}
+  class DSLDescription <<value>>{}
+  class DSLValidate <<service>>{}
+  class Version <<value>>{}
+  class Keyword <<value>>{}
+  class DSLCode <<value>>{}
+  class DSLVersion <<Entity>>{}
+  enum Status {
+    PRIVATE
+    PUBLIC
+  }
+ class Exclusivity <<value>> {
+     - isExclusive: boolean
+     ' quando é exclusiva, aponta para o cliente
+   }
+
+  Figure --> "1" Name : Name
+  Figure --> "1" DSLDescription : DSLDescription
+  DSLDescription "1" <.. DSLValidate : validates
+  Figure --> "1" Version: Version
+  Figure --> "1" Keyword: Keyword
+  Figure --> "1" DSLCode: DSLCode
+  Figure --> "1" DSLVersion: DSLVersion
+  Figure --> Status
+  Figure --> "1" Exclusivity : exclusivity
+}
+
+package "ShowRequest " <<aggregate>> {
+  class ShowRequest <<Entity>> <<Root>> {
+    - showId: Identity
+  }
+  class Name <<value>>{}
+  class Duration <<value>>{}
+  class DateTime <<value>>{}
+  class Address <<value>>{}
+  class Price <<value>>{}
+  class DSLDescription <<value>>{}
+  enum RequestStatus {
+    CREATED
+    IN_ANALYSIS
+    <CANCELLED>
+  }
+  ShowRequest "1" --> "1" DSLDescription
+  ShowRequest --> "1" Name : has
+  ShowRequest --> "1" Duration : has
+  ShowRequest --> "1" DateTime : has
+  ShowRequest --> "1" Address : has
+  ShowRequest --> "1" Price : has
+  ShowRequest --> RequestStatus
+}
+
+package "ShowProposal " <<aggregate>> {
+  class ShowProposal <<Entity>> <<Root>> {
+    - proposalId: Identity
+  }
+  class PreviewVideo <<value>>{}
+  class CustomerFeedback <<value>>{}
+  enum ProposalStatus {
+  DRAFT,
+    SIMULATED,
+    SENT,
+    CUSTOMERACCEPTED,
+    ACCEPTED,
+    REJECTED,
+    GENERATED
+  }
+  class Name <<value>>{}
+  class Duration <<value>>{}
+  class DateTime <<value>>{}
+  class Address <<value>>{}
+  class Price <<value>>{}
+  class DSLDescription <<value>>{}
+  class DroneNumber <<value>>{}
+  ShowProposal --> "1" PreviewVideo
+  ShowProposal --> "0..*" CustomerFeedback
+  ShowProposal --> "1" Name : has
+  ShowProposal --> "1" Duration : has
+  ShowProposal --> "1" DateTime : has
+  ShowProposal --> "1" Address : has
+  ShowProposal --> "1" Price : has
+  ShowProposal --> "1" DSLDescription : has
+  ShowProposal --> "1" DroneNumber : has
+  ShowProposal --> ProposalStatus
+}
+
+'package "DSL Plugin" <<aggregate>> {
+'  class DslPlugin <<Entity>> <<Root>> {
+'    - pluginId    : String
+'    - deployedAt  : DateTime
+'    - active      : boolean
+'  }
+'  class ValidationResult <<Value>> {
+'    - valid  : boolean
+'    - errors : List<String>
+'  }
+'
+'}
+
+
+package "Simulation " <<aggregate>> {
+  class Simulation <<Entity>> <<Root>> {
+    - simulationId: Identity
+  }
+
+  class TxtFileCoordinates <<file>> {
+    - 3DCoordinates : INTERGER
+    - DroneID : INTERGER
+  }
+
+  class TxtFileConfiguration <<file>> {
+    - ColisionDistance:  float
+    - MaximaCordinates: INTERGER
+    - MAX_DRONES : INTERGER
+    - MAX_STEPS : INTERGER
+    - MAX_POSITIONS : INTERGER
+    - MAX_LINE : INTERGER
+    - MAX_COLLISIONS : INTERGER
+   }
+
+ class TxtFieReport <<file>> {
+    - collisions: INTERGER
+    - steps: INTERGER
+    - positions: INTERGER
+    - drones: INTERGER
+    - Status: String
+  }
+
+  class Collision <<Value>> {}
+  class SimulationReport <<Entity>> {
+    - reportId: Identity
+  }
+  enum SimulationReportStatus {
+    COMPLETED
+    FAILED
+  }
+  TxtFileConfiguration --> "1" Simulation
+  TxtFileCoordinates --> "1" Simulation
+  SimulationReport --> "1" SimulationReportStatus
+  SimulationReport --> "1" TxtFieReport : has
+  SimulationReport <-- "0..*" Collision : Register
+  Simulation "1" --> "0..1" ShowProposal : simulates
+  Simulation "1" *--> Collision : detected
+  Simulation "1" *-- "0..*" SimulationReport : generates
+}
+
+package "Drone " <<aggregate>> {
+  class Drone <<Entity>> <<Root>> {}
+  class SerialNumber <<value>>{}
+  class UsageTime <<value>>{}
+  class Syntax <<value>>{}
+  enum DroneStatus {
+    ACTIVE
+    DAMAGED
+    MAINTENANCE
+    INACTIVE
+  }
+  enum SyntaxStatus {
+    ACCEPTED
+    REJECTED
+  }
+  Drone -- DroneStatus
+  Drone "0..*" --> "1" SerialNumber
+  Drone "0..*" --> "1" UsageTime
+  Drone "0..*" --> "1" Syntax
+  Syntax - SyntaxStatus
+}
+
+package "DroneModel " <<aggregate>> {
+  class DroneModel <<Entity>> <<Root>> {
+    - modelId: Identity
+  }
+  class Name <<value>>{}
+  class ProgrammingLanguage <<Entity>> {
+    - languageId: Identity
+  }
+  class LanguageName <<value>>{}
+  class LanguageVersion <<value>>{}
+  class WindToleranceRule <<value>>{
+    -minSpeed : float
+    -maxSpeed : float
+    -tolerance : float
+    -safeToFly : boolean
+  }
+  DroneModel --> "1" Name: has
+  DroneModel --> "0..*" WindToleranceRule: has
+  DroneModel --> "0..*" ProgrammingLanguage : supports
+  ProgrammingLanguage --> "1" LanguageName : has
+  ProgrammingLanguage --> "1" LanguageVersion : has
+}
+
+package Maintenance <<aggregate>> {
+  class MaintenanceRecord <<Root>> <<Entity>> {}
+  class StartingDate <<value>>{}
+  class EndingDate <<value>>{}
+  class DSLDescription <<value>>{}
+  class ResetsUsage <<value>>{}
+  MaintenanceRecord --> "1" StartingDate : has
+  MaintenanceRecord --> "1" EndingDate : has
+  MaintenanceRecord --> "1" DSLDescription : has
+  MaintenanceRecord --> "1" ResetsUsage : has
+}
+
+package "MaintenanceType " <<aggregate>> {
+  class MaintenanceType <<Root>> <<Entity>> {}
+  class Name <<value>>{}
+  class Description <<value>>{}
+  MaintenanceType --> "1" Name : has
+  MaintenanceType --> "1" Description: has
+}
+
+' Relações globais
+ShodroneUser "0..*" --> "0..*" ShowRequest : manages
+ShodroneUser "0..*" --> "0..*" ShowProposal : manages
+ShodroneUser "0..*" --> "0..*" Simulation : initiates
+ShodroneUser "0..*" --> "0..*" Drone : manages
+ShodroneUser "0..*" --> "0..*" DroneModel : manages
+ShodroneUser "0..*" --> "0..*" MaintenanceRecord : manages
+ShodroneUser "0..*" --> "0..*" Category : manages
+ShodroneUser "0..*" --> "0..*" Customer : manages
+
+ShowRequest --> "0..*" DroneModel : has
+ShowRequest --> "0..*" ShowProposal : has
+ShowRequest --> "0..*" Figure : has
+
+Figure "1" --> "1" Category: has
+Figure "1" --> "0..*" Customer : has a ID of
+
+DroneModel "1" --> "0..*" Drone : has
+
+Drone "0..*" --> "0..*" MaintenanceRecord : has
+
+MaintenanceRecord "1" --> "1" MaintenanceType : has
+
+Customer "0..*" --> "0..*" ShowRequest : has
+Customer "0..*" --> "0..*" ShowProposal : has
+
+@enduml

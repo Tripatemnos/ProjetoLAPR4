@@ -1,0 +1,14 @@
+@startuml
+left to right direction
+
+actor "Show Designer" as SD
+actor "CRM Collaborator" as CRM
+
+package "Figure Category Management" {
+  usecase "List Figure Categories" as UC_List
+}
+
+SD --> UC_List
+CRM --> UC_List
+
+@enduml

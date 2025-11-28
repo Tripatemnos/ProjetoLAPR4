@@ -1,0 +1,60 @@
+@startuml
+actor "CRM Collaborator" as CRM
+entity "UI (Console/Web)" as UI
+participant "RegisterRepresentativesController" as Controller
+participant "Customer" as C
+participant "CustomerRepresentative" as CR
+participant "User" as U
+entity "CustomersRepository" as Repo
+entity "UsersRepository" as URepo
+database "Database" as DB
+
+activate UI
+CRM -> UI : requests to register a new Representative
+UI --> CRM : request data
+CRM -> UI : data (customer, name, email, position)
+
+UI -> Controller : registerRepresentative(customerId, name, email, position)
+deactivate UI
+
+activate Controller
+Controller -> Repo : findById(customerId)
+
+
+activate Repo
+Repo -> DB : SELECT * FROM Customer WHERE customerID = ?
+activate DB
+DB --> Repo : customer
+deactivate DB
+Repo --> C : customerId
+deactivate Repo
+
+activate C
+C -> CR : new(name, email, position)
+activate CR
+CR -> U : createUser(email, name, role=CustomerRepresentative)
+activate U
+deactivate CR
+deactivate C
+
+group Persistência (Repos + DB)
+U -> Repo : save(customer with new representative)
+activate Repo
+Repo -> DB : UPDATE Customer SET ...
+DB --> U
+deactivate Repo
+
+U -> URepo : save(new User)
+activate URepo
+URepo -> DB : INSERT INTO User ...
+DB --> U
+deactivate URepo
+end group
+
+U --> Controller : confirmation success
+deactivate U
+Controller --> UI : success
+activate UI
+UI --> CRM : success
+deactivate UI
+@enduml

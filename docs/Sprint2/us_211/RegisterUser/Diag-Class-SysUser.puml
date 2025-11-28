@@ -1,0 +1,112 @@
+@startuml
+' Estilo do diagrama
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+' Classes
+class AuthenticationService <<service>> {
+    + authenticate(identifier: String, password: String): Session
+}
+
+class Session <<value>> {
+    - sessionId: String
+    - user: SystemUser
+    + isValid(): Boolean
+}
+
+class Username <<value>> {
+    - value: String
+    + getValue(): String
+}
+
+class Password <<value>> {
+    - value: String
+    + isValid(): Boolean
+}
+
+class SystemUser <<aggregate root>> <<entity>> {
+    - username: Username
+    - password: Password
+    - emailAddress: EmailAddress
+    - name: Name
+    - roles: RoleList
+    + getUsername(): Username
+    + getEmailAddress(): EmailAddress
+    + getRoles(): RoleList
+}
+
+class EmailAddress <<value>> {
+    - value: String
+    + isValid(): Boolean
+}
+
+class Name <<value>> {
+    - firstName: String
+    - lastName: String
+    + getFullName(): String
+}
+
+class UserBuilder <<builder>> {
+    - username: Username
+    - password: Password
+    - emailAddress: EmailAddress
+    - name: Name
+    - roles: RoleList
+    + setUsername(username: Username): UserBuilder
+    + setPassword(password: Password): UserBuilder
+    + setEmailAddress(email: EmailAddress): UserBuilder
+    + setName(name: Name): UserBuilder
+    + setRoles(roles: RoleList): UserBuilder
+    + build(): SystemUser
+}
+
+class RoleList <<value>> {
+    - roles: Set<Role>
+    + addRole(role: Role): Boolean
+    + removeRole(role: Role): Boolean
+    + getRoles(): Set<Role>
+}
+
+class Role <<value>> {
+    - roleType: RoleType
+    + getRoleType(): RoleType
+}
+
+enum RoleType <<enum>> {
+    ADMIN
+    USER
+    CUSTOMER
+    MANAGER
+    DRONETECH
+    COLABORATOR
+}
+
+enum ActionRight <<enum>> {
+    READ
+    WRITE
+    EXECUTE
+}
+
+' Relacionamentos
+AuthenticationService --> Session
+AuthenticationService --> Username
+AuthenticationService --> Password
+SystemUser --> Username
+SystemUser --> Password
+SystemUser --> EmailAddress
+SystemUser --> Name
+SystemUser --> RoleList
+RoleList *--> Role
+Role --> RoleType
+ActionRight --> RoleType
+UserBuilder --> SystemUser
+
+@enduml

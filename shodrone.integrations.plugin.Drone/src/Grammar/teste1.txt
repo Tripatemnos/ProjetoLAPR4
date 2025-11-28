@@ -1,0 +1,30 @@
+DroneOne programming language version 0.86
+
+Types
+
+Position - 3D coordinates
+Vector - movement direction
+LinearVelocity - speed in m/s
+AngularVelocity - rotation in rad/s
+Distance - distance in meters
+Time - duration in milliseconds
+
+Variables
+
+Position aPosition = (0, 1, 1.5);
+Vector aDirection = (0,0,1)-(0,1,0);
+LinearVelocity aVelocity = 6.2;
+AngularVelocity rotVelocity = PI/10;
+Position arrayOfPositions = ((0, 0, 0), (0, 0, 20), (0, 20, 20), (0, 30, 20), (-10, 50, 25));
+
+Instructions
+
+takeOff(10, aVelocity);
+land(aVelocity);
+move((10,20,30), aVelocity);
+move((0,0,1), aVelocity, 5000);
+movePath(((0, 0, 0), (0, 0, 20), (0, 20, 20)), aVelocity);
+hoover(5000);
+lightsOn();
+lightsOff();
+blink(2000);

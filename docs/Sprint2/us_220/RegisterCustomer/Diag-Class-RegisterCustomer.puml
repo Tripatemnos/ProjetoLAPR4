@@ -1,0 +1,41 @@
+@startuml
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  RoundCorner 15
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+class CustomerService <<service>> {
+    + registerCustomer(name: String, email: String, address: String): Customer
+}
+
+class Customer <<aggregate root>> {
+    + addRepresentative(representative: CustomerRepresentative): void
+}
+
+class CustomerRepresentative <<entity>> {
+}
+
+class UserManagementService <<service>> {
+    + registerUser(username: String, password: String, firstName: String, lastName: String, email: String): User
+}
+
+class User <<entity>> {
+}
+
+class CustomerRepository <<repository>> {
+    + save(customer: Customer): void
+}
+
+CustomerService --> Customer
+CustomerService --> CustomerRepresentative
+CustomerService --> UserManagementService
+CustomerService --> CustomerRepository
+UserManagementService --> User
+Customer --> CustomerRepresentative
+@enduml

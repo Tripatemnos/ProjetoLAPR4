@@ -1,0 +1,21 @@
+@startuml
+actor "CRM Collaborator" as User
+participant "RequestShowUI" as UI
+participant "RequestShowController" as Controller
+participant "RequestShowCrete" as Create
+participant "RequestShowRepository" as Repo
+
+
+User -> UI : Ask to make a new Show request
+UI -> User : information is needed
+User -> UI : information
+UI -> Controller : Ask to make a new Show request
+Controller -> Create : Send the information
+Create -> Create : Validate the information and Create the request
+Create -> Repo : Save the new request
+Repo -> Create : send the success message
+Create -> Controller : send the success message
+Controller -> UI : send the success message
+UI -> User : send the success message
+
+@enduml

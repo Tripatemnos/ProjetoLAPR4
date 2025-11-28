@@ -1,0 +1,25 @@
+@startuml
+actor CRM_Collaborator
+
+participant SearchFigureController
+participant FigureService
+participant FigureRepository
+
+== Iniciar pesquisa ==
+CRM_Collaborator -> SearchFigureController : searchFigure(searchTerm)
+
+activate SearchFigureController
+SearchFigureController -> FigureService : searchFigure(searchTerm)
+
+activate FigureService
+FigureService -> FigureRepository : findBySearchTerm(searchTerm)
+activate FigureRepository
+FigureRepository --> FigureService : Iterable<Figure>
+deactivate FigureRepository
+
+FigureService --> SearchFigureController : Iterable<FigureDto>
+deactivate FigureService
+
+SearchFigureController --> CRM_Collaborator : Iterable<FigureDto>
+deactivate SearchFigureController
+@enduml
